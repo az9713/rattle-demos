@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Completed projects: a summary for beginners</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="completed-projects-a-summary-for-beginners">Completed projects: a summary for beginners</h1>
+<p>This page explains the five projects that we completed with Rattle. It assumes that you do not know Rattle or proofs. Each section tells what the project shows, how it uses Rattle, and where it ran.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Project</th>
+<th>Where it ran</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>The buggy transfer</td>
+<td>Laptop, WSL</td>
+<td>A proof found a bug that the unit tests did not find</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Agent proof benchmark (trial)</td>
+<td>Laptop, WSL, Claude Code</td>
+<td>Claude Sonnet proved 5 of 5 theorems</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>A verified compiler in Lean</td>
+<td>Laptop, WSL</td>
+<td>A web page for a compiler that has a proof about its machine code</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>A small open model writes proofs</td>
+<td>Google Colab, T4 GPU</td>
+<td><code>gpt-oss:20b</code> proved 1 of 5 theorems</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>Linux on the processor model</td>
+<td>Laptop, WSL</td>
+<td>Linux 7.0.0 booted on the model, and its output was as expected</td>
+</tr>
+</tbody>
+</table>
+<p>All work uses upstream Rattle commit <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code>. The <a href="showcase-projects.html">project guide</a> lists all 12 projects, with the ones that are not started.</p>
+<h2 id="before-you-start-what-rattle-is">Before you start: what Rattle is</h2>
+<h3 id="the-problem">The problem</h3>
+<p>A unit test checks only the inputs that its author selected. A bug can hide in an input that no test uses.</p>
+<p>A <strong>proof</strong> is an argument that a statement is true for <strong>all</strong> inputs. A <strong>proof checker</strong> is a program that reads a proof and accepts it or refuses it. If the checker accepts the proof, you do not need to trust the person or the AI that wrote it. You must only trust the checker, and read the statement.</p>
+<h3 id="the-three-parts-of-rattle">The three parts of Rattle</h3>
+<p>Anthropic published Rattle on 2026-12-17 as a research preview. It has three parts:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rattle</strong>, the language</td>
+<td>A language like Rust. The compiler builds a program only when every proof is accepted</td>
+<td>Not yet. P6 builds this compiler</td>
+</tr>
+<tr>
+<td><strong>AnTT</strong> (say "ant")</td>
+<td>The proof checker. It holds all the contracts and proofs of Rattle, and it also works alone</td>
+<td>P1, P2, P5</td>
+</tr>
+<tr>
+<td><strong>x86-model</strong></td>
+<td>A model of the x86-64 processor and of Linux, written in the Lean proof language</td>
+<td>P3, P12</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>theorem</strong> is a statement with a proof. A <strong>contract</strong> is the statement that a function must satisfy, for example "the total of the balances does not change".</p>
+<h3 id="the-main-limit">The main limit</h3>
+<p>A proof shows that the code agrees with its statement. It does not show that the statement says what you wanted. A person must still read the statement. Each project below gives its own limit.</p>
+<h2 id="the-resources-that-we-used">The resources that we used</h2>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What it is</th>
+<th>What we used it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WSL 2</strong></td>
+<td>Windows Subsystem for Linux. It runs Ubuntu 24.04 in Windows 11</td>
+<td>P1, P2, P3, P12. Rattle runs only on x86-64 Linux. WSL had 15 GB of memory, 12 CPU threads, and Linux kernel 6.6.87.2</td>
+</tr>
+<tr>
+<td><strong>Google Colab</strong></td>
+<td>Notebooks in a browser on Google computers, with a free GPU for some hours</td>
+<td>P5. A free CPU runtime built AnTT, and a free T4 GPU runtime ran the open model</td>
+</tr>
+<tr>
+<td><strong>Google Drive</strong></td>
+<td>File storage</td>
+<td>P5. It carried the AnTT program from the CPU runtime to the GPU runtime, and kept the results</td>
+</tr>
+<tr>
+<td><strong>Ollama</strong></td>
+<td>A program that runs open language models</td>
+<td>P5. It ran <code>gpt-oss:20b</code> on the T4 GPU</td>
+</tr>
+<tr>
+<td><strong>Claude Code</strong></td>
+<td>Anthropic's agent in the terminal</td>
+<td>P2 used it to call Claude Sonnet. An agent in Claude Code also wrote the demos and these docs</td>
+</tr>
+<tr>
+<td><strong>Lean 4.33.1</strong></td>
+<td>A proof language. The x86-model is written in it</td>
+<td>P3, P12</td>
+</tr>
+<tr>
+<td><strong>GitHub and GitHub Pages</strong></td>
+<td>Code storage, and a free host for web pages</td>
+<td>The demos are in <a href="https://github.com/az9713/rattle-demos"><code>az9713/rattle-demos</code></a>. Pages serves this site</td>
+</tr>
+<tr>
+<td><strong>RunPod</strong></td>
+<td>Rented cloud computers</td>
+<td>Only price reads. We rented nothing. P6 needs it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-first-step-for-all-laptop-projects-build-antt">The first step for all laptop projects: build AnTT</h3>
+<p>The <a href="../getting-started/quickstart.html">quickstart</a> builds AnTT in WSL from the Rattle source. The build took 18 minutes 55 seconds on the laptop, and the highest memory use was 6.6 GB. P1 and P2 use this build.</p>
+<h2 id="p1-the-buggy-transfer">P1: The buggy transfer</h2>
+<p><strong>What it shows.</strong> Unit tests pass, but a proof finds the bug.</p>
+<p><strong>The bug.</strong> A Python function moves money from one account to another. It reads both balances first, then writes both balances. Send 50 from an account to the <strong>same</strong> account: the second write replaces the first write, and the balance goes from 100 to 150. The tests pass, because no test uses the same account two times.</p>
+<p><strong>How it uses Rattle.</strong> We wrote a model of the accounts in AnTT, as a list of balances. Then we gave AnTT three statements:</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>AnTT result</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The corrected transfer does not change the total, also for a transfer to the same account</td>
+<td>Accepted</td>
+<td>The correction is right for every list and every amount that the conditions allow</td>
+</tr>
+<tr>
+<td>The buggy transfer changes <code>[ 100 ]</code> to a total of 150</td>
+<td>Accepted</td>
+<td>A proof that the bug exists</td>
+</tr>
+<tr>
+<td>The buggy transfer does not change the total</td>
+<td>Refused, status 1</td>
+<td>The checker does not accept the false statement</td>
+</tr>
+</tbody>
+</table>
+<p>A refusal alone shows only that one proof does not work. The second statement is the proof that the buggy version is wrong.</p>
+<p><strong>Where it ran.</strong> In WSL, with <code>bash run.sh</code>. The last line is <code>PASS: AnTT accepted the corrected version and refused the buggy version.</code></p>
+<p><strong>Limit.</strong> The proof is about the AnTT model, not about the Python code. A person must compare the two. P7 removes this limit, because Rattle proves the code itself.</p>
+<p><strong>Files.</strong> <a href="https://github.com/az9713/rattle-demos/tree/main/examples/buggy-transfer"><code>examples/buggy-transfer</code></a>.</p>
+<h2 id="p2-agent-proof-benchmark-trial">P2: Agent proof benchmark (trial)</h2>
+<p><strong>What it shows.</strong> An AI can write proofs, and the checker grades them. No person judges the result.</p>
+<p><strong>How it uses Rattle.</strong> The script <code>bench.py</code> gives a language model one theorem, its definitions, and the AnTT skill text from the Rattle repository. The skill text teaches the AnTT language. The model writes one proof file. AnTT checks it:</p>
+<ol>
+<li>Status 0 means that AnTT accepted the proof.</li>
+<li>After a refusal, the model gets its file and the AnTT message, and tries again. The limit is 5 attempts.</li>
+<li>The theorem statement is in a separate file that the model cannot change. A changed statement, a hole, or an extra axiom is refused. An axiom is a fact that is assumed without proof. <code>python3 bench.py --test</code> shows these three refusals.</li>
+</ol>
+<p><strong>Where it ran.</strong> In WSL. The model was Claude Sonnet, called through Claude Code. The model had no tools, only the prompt.</p>
+<p><strong>Result, 2026-12-19.</strong> Claude Sonnet proved 5 of 5 theorems, each in 1 attempt. The run took 66 seconds, with the 5 theorems at the same time. The theorems were list doubling, list reversal two times, fast reversal, run-length encoding, and insertion sort.</p>
+<p><strong>Limit.</strong> These 5 theorems are common textbook theorems and are too easy to separate strong models. One run does not show how much the results vary. The benchmark needs harder theorems.</p>
+<p><strong>Files.</strong> <a href="https://github.com/az9713/rattle-demos/tree/main/examples/proof-benchmark"><code>examples/proof-benchmark</code></a>. The reports are in <code>results/</code>.</p>
+<h2 id="p3-a-verified-compiler-in-lean">P3: A verified compiler in Lean</h2>
+<p><strong>What it shows.</strong> A theorem can cover the machine code that runs, not only the source code.</p>
+<p><strong>How it uses Rattle.</strong> The Rattle repository has a small compiler, <code>x86-model/x86-demo</code>. It changes a calculation such as <code>1 2 add 7 mul neg</code> into an x86-64 program. Its theorem, <code>CompilerCorrect</code>, says that the program prints the correct answer, for every calculation. Lean checks this proof when the compiler is built. The theorem is about the x86-model, the formal model of the processor.</p>
+<p>We made a local web page for this compiler. You enter a calculation. The page shows the answer (<code>-21</code> for the example), the machine code, and the theorem in plain language. Numbers have 64 bits and wrap when they are too large, and the theorem includes this rule.</p>
+<p><strong>Where it ran.</strong> In WSL. The Lean build used 10 threads, took 3 minutes 52 seconds, and used at most 3.6 GB of memory. <code>python3 server.py --test</code> printed <code>PASS: 5 expressions correct, 6 bad inputs refused.</code> The page is at <code>http://localhost:8765</code>, and only your computer can open it.</p>
+<p><strong>Limits.</strong></p>
+<ul>
+<li>The page runs each program on the laptop processor, not on the x86-model.</li>
+<li>The proof does not cover <code>Main.lean</code>, which reads the text and writes the file. It does not cover the web page.</li>
+</ul>
+<p><strong>Files.</strong> <a href="https://github.com/az9713/rattle-demos/tree/main/examples/verified-compiler"><code>examples/verified-compiler</code></a>.</p>
+<h2 id="p5-a-small-open-model-writes-proofs">P5: A small open model writes proofs</h2>
+<p><strong>What it shows.</strong> A weak model with a strict checker gives no wrong results, because the checker refuses every wrong proof. The cost is a low success rate.</p>
+<p><strong>How it uses Rattle.</strong> P5 runs the P2 benchmark again, with the same 5 theorems, the same AnTT checks, and the same limit of 5 attempts. The model is <code>gpt-oss:20b</code>, an open model that you can run on your own GPU. AnTT is new, so the model saw no AnTT text in its training. It got the AnTT skill text in its prompt.</p>
+<p><strong>How Colab and Google Drive were used.</strong> The notebook <a href="https://github.com/az9713/rattle-demos/blob/main/examples/proof-benchmark/colab.ipynb"><code>colab.ipynb</code></a> has two parts:</p>
+<ol>
+<li><strong>Part 1, CPU runtime.</strong> Build AnTT. This took 35 minutes on 2 CPUs and used at most 7.3 GB of memory. Save the <code>antt</code> program to Google Drive. This step uses no GPU time.</li>
+<li><strong>Part 2, T4 GPU runtime.</strong> Get the full Rattle source, and take only the <code>antt</code> program from Drive. Start Ollama with a context limit of 24,576 tokens. Run the benchmark, one theorem at a time. Save the results to Drive, then release the GPU.</li>
+</ol>
+<p><strong>Result, 2026-12-20.</strong> <code>gpt-oss:20b</code> proved 1 of 5 theorems (list doubling, in 3 attempts). The model time was 73 minutes. AnTT refused 22 of the 23 proofs:</p>
+<ul>
+<li>13 had a syntax error first. In 7 of them, the model used the word <code>lemma</code>, which is not an AnTT keyword.</li>
+<li>8 had a scope or type error first.</li>
+<li>1 was empty, because the reply reached the context limit. This attempt is not a fair test of the model.</li>
+</ul>
+<p><strong>Limits.</strong> This is one run, so it does not give a reliable success rate. We did not make the plot of the success rate against the number of attempts. The cleaned notebook was not run from start to end.</p>
+<h2 id="p12-linux-on-the-processor-model">P12: Linux on the processor model</h2>
+<p><strong>What it shows.</strong> The x86-model, which the proofs use, is complete enough to run real software.</p>
+<p><strong>How it uses Rattle.</strong> The proofs of Rattle say what a program does on the x86-model, not on a real processor. The program <code>x86-run</code> runs software on that model, one instruction at a time. The script <code>x86-examples/linux/run.sh</code> does these steps:</p>
+<ol>
+<li>It downloads Linux 7.0 and BusyBox from Ubuntu, and checks their hashes.</li>
+<li>It builds a small Linux kernel, and builds <code>x86-run</code> with Lean.</li>
+<li>It boots Linux on four processors of the model, to a BusyBox shell.</li>
+<li>It types the commands in the file <code>session</code>, and compares the output with the file <code>expected</code>.</li>
+</ol>
+<p><strong>Where it ran.</strong> In WSL, on 2026-12-20. We installed four Ubuntu packages first: <code>sudo apt install flex bison zstd libelf-dev</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Measurement, one run</th>
+<th>Laptop (WSL 2)</th>
+<th>Upstream server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boot to the first shell prompt</td>
+<td>3 minutes 7 seconds</td>
+<td>5 minutes</td>
+</tr>
+<tr>
+<td>Full session</td>
+<td>5 minutes 54 seconds</td>
+<td>9 minutes</td>
+</tr>
+<tr>
+<td>Instructions on the model</td>
+<td>52,332,673</td>
+<td>52 million</td>
+</tr>
+<tr>
+<td>Peak memory</td>
+<td>836 MiB</td>
+<td>Not given</td>
+</tr>
+</tbody>
+</table>
+<p>The script exited with status 0 and printed <code>The output is as expected.</code> Each of the four processors reported the name "Lean model of Sapphire Rapids".</p>
+<p><strong>Limits.</strong></p>
+<ul>
+<li>A run shows that the model can run Linux. It does not show that Linux is correct.</li>
+<li>We did not run the Doom and Python demos. They need host Linux 6.7 or later, and WSL has 6.6.87.2.</li>
+</ul>
+<h2 id="what-the-five-projects-show-together">What the five projects show together</h2>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>What a person must trust or read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>The AnTT checker, and that the model is the same as the Python code</td>
+</tr>
+<tr>
+<td>P2, P5</td>
+<td>The AnTT checker, and the theorem statements in <code>tasks/</code></td>
+</tr>
+<tr>
+<td>P3</td>
+<td>Lean, the <code>CompilerCorrect</code> statement, and the parts outside the proof</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>Nothing is proved. The run is a test of the model</td>
+</tr>
+</tbody>
+</table>
+<p>None of these projects used the Rattle compiler, because it needs a 4 to 6 hour build with 32 GiB of memory. P6 builds it, and P7 to P9 use it. See the <a href="showcase-projects.html">project guide</a>.</p>
+<footer>Generated from <code>guides/completed-projects.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>
