@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The Rattle language</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="the-rattle-language">The Rattle language</h1>
+<p>Rattle has the syntax, ownership, and borrowing of Rust. The addition is that each function can have a contract, and the build proves the contract. The full rules are in <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md">the upstream guide</a> and <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/REFERENCE.md">the reference</a>.</p>
+<p>All code on this page is from the repository at commit <code>3237c1496</code>. We did not compile it, because the compiler needs a bootstrap of four to six hours.</p>
+<h2 id="contracts">Contracts</h2>
+<p>This function is from <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/third_party/nomicon/tests/programs/vec/vec/src/lib.rt">the <code>Vec</code> test program</a>.</p>
+<pre><code class="language-rattle">#[total]
+pub fn at(&amp;self, index: usize) -&gt; &amp;T
+    requires { index &lt; length self.now }
+    ensures { specs.IsAt self.now index result.now }
+{
+    unsafe { &amp;*self.buffer.as_ptr().add(index) }
+}
+</code></pre>
+<p>Read the function in this order:</p>
+<ol>
+<li><code>#[total]</code> says that the function does not panic and that it ends.</li>
+<li><code>requires</code> says that the caller must prove that <code>index</code> is in bounds.</li>
+<li><code>ensures</code> says that the result is the element at <code>index</code>.</li>
+<li>The body reads memory with no bounds check. The proof makes the check unnecessary.</li>
+</ol>
+<p>In Rust, the author of an <code>unsafe</code> block writes a comment that explains why the block is safe. In Rattle, the author writes a proof, and the build checks the proof.</p>
+<h2 id="mathematical-values">Mathematical values</h2>
+<p>A clause does not use machine values. It uses mathematical values.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>In a clause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>u8</code> to <code>u64</code>, <code>usize</code></td>
+<td>A natural number, <code>ℕ</code></td>
+</tr>
+<tr>
+<td><code>i32</code> and other signed integers</td>
+<td>An integer, <code>ℤ</code>, with its own operators such as <code>&lt;ℤ</code></td>
+</tr>
+<tr>
+<td><code>Vec&lt;T&gt;</code>, <code>[T; N]</code></td>
+<td>A list</td>
+</tr>
+<tr>
+<td><code>&amp;str</code>, <code>String</code></td>
+<td>The list of its bytes</td>
+</tr>
+<tr>
+<td><code>x: &amp;T</code></td>
+<td><code>x.now</code></td>
+</tr>
+<tr>
+<td><code>x: &amp;mut T</code></td>
+<td><code>x.old</code> and <code>x.new</code></td>
+</tr>
+</tbody>
+</table>
+<p>The symbols are <code>≡</code> (equal), <code>×</code> (and), <code>⊎</code> (or), and <code>→</code> (implies).</p>
+<blockquote>
+<p><strong>Note:</strong> Subtraction on <code>ℕ</code> stops at 0. A clause that contains <code>a - b</code> can be true for a reason that you did not intend.</p>
+</blockquote>
+<h2 id="operators-create-goals">Operators create goals</h2>
+<p>Plain Rattle has no run-time check for overflow or for a bad index. Each operator creates a goal instead.</p>
+<table>
+<thead>
+<tr>
+<th>You write</th>
+<th>You prove</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a + b</code>, <code>a - b</code>, <code>a * b</code></td>
+<td>The result does not overflow.</td>
+</tr>
+<tr>
+<td><code>a / b</code></td>
+<td><code>b</code> is not zero, and the quotient does not overflow.</td>
+</tr>
+<tr>
+<td><code>a[i]</code></td>
+<td><code>i</code> is in bounds.</td>
+</tr>
+<tr>
+<td><code>n as u8</code></td>
+<td>The number fits.</td>
+</tr>
+<tr>
+<td>Arithmetic on <code>f64</code></td>
+<td>The result is not NaN.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>wrapping_add</code> and similar methods when you want to wrap.</p>
+<h2 id="two-dialects">Two dialects</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Rust dialect</th>
+<th>Plain Rattle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Selection</td>
+<td><code>#![dialect(Rust)]</code> or a <code>.rs</code> file</td>
+<td>Default for <code>.rt</code> files</td>
+</tr>
+<tr>
+<td>Overflow and bad index</td>
+<td>Panic</td>
+<td>A goal</td>
+</tr>
+<tr>
+<td>Contract needed</td>
+<td>No</td>
+<td>Yes, for a claim about results</td>
+</tr>
+<tr>
+<td>What a build proves</td>
+<td>No undefined behavior</td>
+<td>No undefined behavior, and the contract</td>
+</tr>
+<tr>
+<td>Wrong answer possible</td>
+<td>Yes</td>
+<td>Only if the contract permits it</td>
+</tr>
+</tbody>
+</table>
+<p>The repository has 26 <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/first_programs/README.md">first programs</a> in the Rust dialect. Their only edit is the first line. They need no contract and no handwritten proof. Six of them end in a panic, which the memory-safety proof permits.</p>
+<p>Use the Rust dialect as the first step for existing Rust code. Add contracts later to the functions that matter most.</p>
+<h2 id="proofs">Proofs</h2>
+<p>A crate has this layout:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Contents</th>
+<th>Do you review it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/</code></td>
+<td>Code and contracts, in <code>.rt</code> files</td>
+<td>Yes, the contracts</td>
+</tr>
+<tr>
+<td><code>specs/</code></td>
+<td>The definitions that contracts use</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>lemmas/</code></td>
+<td>Proofs that other crates can import</td>
+<td>Yes, if a specification imports them</td>
+</tr>
+<tr>
+<td><code>proofs/</code></td>
+<td>The proofs</td>
+<td>No. AnTT checks them</td>
+</tr>
+<tr>
+<td><code>BUILD.bazel</code></td>
+<td>The build rule, and any axioms</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>A loop needs an invariant. In total code, a <code>while</code> or <code>loop</code> also needs a measure. This pair is from <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md">the Rattle skill</a>. The loop searches a list for <code>key</code>.</p>
+<pre><code class="language-rattle">let mut i = 0;
+while i &lt; items.len() {
+    if items[i] == key {
+        return Some(i);
+    }
+    i += 1;
+}
+None
+</code></pre>
+<pre><code class="language-antt">abbrev pub find {𝓁} : find-given {𝓁, _}
+find = record {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</code></pre>
+<p>The invariant says that no element before position <code>i</code> is equal to <code>key</code>. The measure says that the number of unread elements decreases.</p>
+<h2 id="the-agent-loop">The agent loop</h2>
+<p>The repository tells agents how to work in <code>skills/rattle/SKILL.md</code>. The loop is:</p>
+<ol>
+<li>Write the specification, the code, and the contracts.</li>
+<li>Run <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Read each open goal. Copy the names from the output. Do not guess a name.</li>
+<li>Write the loop invariants first.</li>
+<li>For each open goal, decide if the goal is true from the printed facts.</li>
+<li>If the goal is false, make an invariant or a callee's <code>ensures</code> stronger.</li>
+<li>If the goal is true, add a lemma or a proof.</li>
+<li>Stop when <code>bazel build</code> exits with status 0.</li>
+</ol>
+<p>The skill forbids four shortcuts unless the user asks for them: a weaker contract, a stronger <code>requires</code>, <code>proved = False</code> or <code>unproved</code>, and a new axiom. This rule is useful for any coding agent, also without Rattle.</p>
+<h2 id="differences-that-surprise-rust-users">Differences that surprise Rust users</h2>
+<ul>
+<li>A type is linear by default. Add <code>#[derive(Drop)]</code> to let a value go out of scope.</li>
+<li>A panic stops the process with <code>SIGILL</code>. There is no unwinding.</li>
+<li>The compiler can compile a generic function one time and pass the type sizes at run time.</li>
+<li><code>println!</code> needs <code>#[unconfined]</code>, and then <code>main</code> can have no <code>ensures</code>.</li>
+<li><code>lock()</code> and <code>join()</code> need no <code>unwrap()</code>.</li>
+</ul>
+<h2 id="contracts-that-mislead">Contracts that mislead</h2>
+<p>A contract can be weaker than it looks, and the build gives no warning. <code>Some LIMIT</code> in a pattern creates a new variable and accepts any <code>Some</code>. Write <code>result ≡ Some types.LIMIT</code> instead.</p>
+<p>To test a contract, put a fault in the body on purpose. The build must refuse it. If the build accepts the fault, the contract is too weak.</p>
+<footer>Generated from <code>concepts/rattle-language.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

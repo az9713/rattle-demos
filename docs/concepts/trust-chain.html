@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The trust chain</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="the-trust-chain">The trust chain</h1>
+<p>A verified build is as strong as its weakest trusted part. This page separates the parts that are proved from the parts that are tested or trusted. The source is <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md">the threat model</a> and <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md">its details</a>.</p>
+<h2 id="from-source-to-executable">From source to executable</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Status</th>
+<th>What a fault here does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You write the contract</td>
+<td>You review it</td>
+<td>The proof is correct, but it proves the wrong statement</td>
+</tr>
+<tr>
+<td>The front end changes source to MIR</td>
+<td>Trusted</td>
+<td>The proof is about a different program from the one you wrote</td>
+</tr>
+<tr>
+<td>The proof generator and borrow checker write proofs</td>
+<td>Not trusted</td>
+<td>AnTT refuses the bad proof</td>
+</tr>
+<tr>
+<td>AnTT checks the proofs</td>
+<td>Trusted</td>
+<td>A false statement can pass</td>
+</tr>
+<tr>
+<td>The backend changes MIR to x86</td>
+<td>Source proved</td>
+<td>The theorem excludes it, for programs without foreign code</td>
+</tr>
+<tr>
+<td>The <code>rattle</code> executable runs the backend</td>
+<td>Trusted</td>
+<td>The executable has no theorem. It links AnTT and musl</td>
+</tr>
+<tr>
+<td>The processor and Linux agree with the model</td>
+<td>Tested</td>
+<td>The theorem does not apply to the real machine</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-a-verified-executable-guarantees">What a verified executable guarantees</h2>
+<p>If the trusted parts are correct, each run:</p>
+<ul>
+<li>Has no undefined behavior, for any input and any thread schedule.</li>
+<li>Meets the contract of <code>main</code>.</li>
+<li>Ends, if <code>main</code> is total, no thread is starved, and Linux answers the runtime's calls.</li>
+</ul>
+<p>A run can still stop because it has no more stack, heap, or threads. The backend theorem permits a stack overflow at any call. Thus a program that always overflows its stack satisfies every contract. You must run the program to know that it makes progress.</p>
+<h2 id="the-bootstrap">The bootstrap</h2>
+<p>The Rattle compiler is written in Rattle, so a different program must compile it first.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Built by</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Cargo</td>
+<td>AnTT</td>
+</tr>
+<tr>
+<td>1</td>
+<td>AnTT</td>
+<td>A slow compiler without the prover</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Stage 1</td>
+<td>The full compiler</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Stage 2</td>
+<td>A dev build that is fast enough to run O3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Stage 3</td>
+<td>An O3 build</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Stage 4</td>
+<td>An O3 build that must be equal to stage 4, byte for byte</td>
+</tr>
+</tbody>
+</table>
+<p>You need no prebuilt Rattle binary. You do trust the Rust toolchain, AnTT, and the reference front end.</p>
+<p>The equal bytes of stages 4 and 5 show that the compiler reproduces itself. They do not show that the compiler is correct.</p>
+<h2 id="known-holes">Known holes</h2>
+<p>The authors list known holes. These holes affect a user the most:</p>
+<ul>
+<li><strong>Stale AnTT caches.</strong> AnTT accepted false statements because of old cache files. For a result that matters, use an empty cache folder.</li>
+<li><strong>Custom axioms.</strong> The authors used a contrived axiom to verify a false contract. Do not add your own axioms.</li>
+<li><strong>Edits during a build.</strong> The result can describe the earlier text. Build again.</li>
+<li><strong>Libraries that no program links.</strong> A library can build and still have a false contract. Use its contracts only from a verified program.</li>
+<li><strong>Front-end bugs.</strong> The front end compiles some programs incorrectly and gives no message. The proof then describes the MIR, not your source.</li>
+<li><strong>Foreign code.</strong> The contract of each foreign function becomes an axiom. One false axiom removes every guarantee.</li>
+</ul>
+<p>AI agents attacked and audited most of the <code>rattle/</code> folder. The audit found no miscompilation in the verified backend for programs without foreign code. It found dozens of bugs in the front end, the foreign code support, and the contracts. Some of these bugs are open and not listed.</p>
+<h2 id="what-you-must-not-do">What you must not do</h2>
+<ul>
+<li>Do not use a Rattle proof as a security control.</li>
+<li>Do not verify code from a person that you do not trust.</li>
+<li>Do not share an AnTT cache or a Bazel cache with people or jobs that you do not trust.</li>
+</ul>
+<h2 id="how-to-raise-your-confidence">How to raise your confidence</h2>
+<ol>
+<li>Read <code>src/</code> contracts, <code>specs/</code>, and <code>BUILD.bazel</code>.</li>
+<li>Put a fault in the code on purpose. Confirm that the build refuses the fault.</li>
+<li>Read the axioms that the build prints. Expect none, unless the crate asks for excluded middle or choice.</li>
+<li>Delete the caches. Then build again.</li>
+<li>For an AnTT theorem, check it again with <code>antt-core</code>, which uses a second kernel.</li>
+<li>Run the executable on real input.</li>
+</ol>
+<footer>Generated from <code>concepts/trust-chain.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

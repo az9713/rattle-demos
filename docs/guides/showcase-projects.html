@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Choose a project that shows Rattle</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="choose-a-project-that-shows-rattle">Choose a project that shows Rattle</h1>
+<p>This guide lists 12 projects, the computer that each one needs, and the evidence for each claim. Prices and limits are from 2026-12-19.</p>
+<h2 id="recommended-order">Recommended order</h2>
+<ol>
+<li><strong>P1, the buggy transfer.</strong> It runs on the laptop, and it needs one function and one theorem.</li>
+<li><strong>P2, the agent proof benchmark.</strong> It runs on the laptop, and it measures the idea behind Rattle: an agent writes, a checker decides.</li>
+<li><strong>P6, the compiler build.</strong> Do this once on RunPod. Projects P7, P8, and P9 need its result.</li>
+</ol>
+<h2 id="what-decides-where-a-project-runs">What decides where a project runs</h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Laptop</th>
+<th>Colab</th>
+<th>RunPod CPU Pod</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AnTT alone (upstream: 9 GiB, about 15 minutes)</td>
+<td>Yes, in WSL</td>
+<td>Check the memory first</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Build the Rattle compiler (32 GiB, 4 to 6 hours on 12 cores)</td>
+<td>No. The laptop has 31.7 GB in total, and WSL gets 15 GB</td>
+<td>Not recommended. Google does not publish fixed limits for memory or session time</td>
+<td>Yes, with 64 GB</td>
+</tr>
+<tr>
+<td><code>x86-run</code> in user mode (Linux 6.7 or later)</td>
+<td>No. The WSL kernel is 6.6.87.2</td>
+<td>Check <code>uname -r</code></td>
+<td>Check <code>uname -r</code></td>
+</tr>
+<tr>
+<td>AVX-512, for one zlib variant and one ray tracer kernel</td>
+<td>No. The laptop CPU reports no AVX-512 flags</td>
+<td>Check <code>lscpu</code></td>
+<td>Check <code>lscpu</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> Rattle and AnTT do not use a GPU. A GPU is useful only in P5 and P11, where it runs a language model that writes proofs. For all other RunPod projects, rent a CPU Pod.</p>
+</blockquote>
+<p>On a new Colab or RunPod machine, run these commands first:</p>
+<pre><code class="language-bash">uname -r
+nproc
+free -g
+lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
+</code></pre>
+<h2 id="project-list">Project list</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Project</th>
+<th>Where</th>
+<th>Needs the Rattle compiler</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>The buggy transfer</td>
+<td>Laptop</td>
+<td>No</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Agent proof benchmark</td>
+<td>Laptop</td>
+<td>No</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>A verified compiler in Lean</td>
+<td>Laptop</td>
+<td>No</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>Check a proof in a notebook</td>
+<td>Colab</td>
+<td>No</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>A small open model writes proofs</td>
+<td>Colab GPU</td>
+<td>No</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>P6</td>
+<td>Build the Rattle compiler</td>
+<td>RunPod CPU</td>
+<td>It makes the compiler</td>
+<td>Small, but 4 to 6 hours of machine time</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>From Rust to proved, in three steps</td>
+<td>RunPod CPU</td>
+<td>Yes</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>Verified zlib against other libraries</td>
+<td>RunPod CPU</td>
+<td>Yes</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>P9</td>
+<td>Verified ray tracer gallery</td>
+<td>RunPod CPU</td>
+<td>Yes</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>P10</td>
+<td>Check Mathlib and the GRH proof</td>
+<td>RunPod CPU</td>
+<td>No</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>P11</td>
+<td>Open models against Claude</td>
+<td>RunPod GPU</td>
+<td>No</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>Linux or Doom on the processor model</td>
+<td>Boot mode: laptop, not tested. User mode: a machine with Linux 6.7 or later</td>
+<td>No</td>
+<td>Small</td>
+</tr>
+</tbody>
+</table>
+<h2 id="laptop-projects">Laptop projects</h2>
+<p>These projects run in WSL Ubuntu. Complete the <a href="../getting-started/quickstart.html">quickstart</a> first.</p>
+<h3 id="p1-the-buggy-transfer">P1: The buggy transfer</h3>
+<p><strong>What it shows.</strong> Unit tests pass, but a proof fails. The bug is a money transfer that reads both balances before it writes them. A transfer from an account to the same account then creates money.</p>
+<p><strong>What you build.</strong></p>
+<ol>
+<li>A Python version with the bug, and tests that pass.</li>
+<li>An AnTT model of the accounts as a list of balances.</li>
+<li>The theorem: the sum of the balances does not change.</li>
+<li>The refusal from AnTT for the buggy version.</li>
+<li>A corrected version that AnTT accepts.</li>
+</ol>
+<p><strong>Limit.</strong> The proof is about the AnTT model, not about the Python code. P7 removes this limit, because Rattle proves the code itself.</p>
+<p><strong>Source.</strong> The video describes this transfer bug and a rate limiter with an overflow. We searched <code>rattle/tests</code> and <code>rattle/examples</code> and did not find either demo. The repository has a different <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/first_programs/bank/src/main.rt"><code>bank</code> program</a>. It gets the target account again after the withdrawal, so it does not have this bug.</p>
+<h3 id="p2-agent-proof-benchmark">P2: Agent proof benchmark</h3>
+<p><strong>What it shows.</strong> An agent can find a proof by repeated attempts, and the checker gives a result that needs no human judgment.</p>
+<p><strong>What you build.</strong></p>
+<ol>
+<li>A folder of 20 to 30 theorems in AnTT, from easy to hard. Examples: list reversal, sort correctness, run-length encoding.</li>
+<li>A script that gives each theorem to Claude Code with the <code>antt</code> skill.</li>
+<li>A grader that runs <code>antt check</code>. Status 0 means that AnTT accepted the file.</li>
+<li>A check that the agent did not change the theorem statement and did not add an axiom.</li>
+<li>A dark-mode HTML report: success rate, number of attempts, tokens, and time for each theorem.</li>
+</ol>
+<p><strong>What it measures.</strong> It tests the claim that agents change the cost of proofs. It also needs the rule from the Rattle skill: never get a pass by weakening a contract. Step 4 enforces that rule with code.</p>
+<p><strong>Variation.</strong> Run the benchmark with the <code>antt</code> skill and without it. The difference measures the value of the skill.</p>
+<h3 id="p3-a-verified-compiler-in-lean">P3: A verified compiler in Lean</h3>
+<p><strong>What it shows.</strong> The theorem covers the machine code that runs, not only the source.</p>
+<p><strong>What you build.</strong> A small web page. You enter <code>1 2 add 7 mul neg</code>. The page shows the bytes, the output <code>-21</code>, and the theorem in plain language. The compiler is <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-demo/README.md"><code>x86-model/x86-demo</code></a>.</p>
+<p><strong>Needs.</strong> Lean through <code>elan</code>. Upstream says that the build needs about 1 GiB for each thread that Lean starts. WSL has 12 threads and 15 GB, so the margin is small. We did not run this build.</p>
+<p><strong>Limit.</strong> <code>./program</code> runs natively on the laptop. The run on the model needs Linux 6.7 or later, and WSL has 6.6.87.2.</p>
+<h2 id="colab-projects">Colab projects</h2>
+<h3 id="p4-check-a-proof-in-a-notebook">P4: Check a proof in a notebook</h3>
+<p><strong>What it shows.</strong> A reader can check a theorem without an installation on their own computer.</p>
+<p><strong>What you build.</strong></p>
+<ol>
+<li>A cell that prints the memory. Stop if less than 9 GiB is free.</li>
+<li>A cell that installs Rust and builds AnTT.</li>
+<li>A cell that saves the <code>antt</code> binary and the <code>lib</code> folder to Google Drive.</li>
+<li>A cell with an editable theorem, and a button that runs <code>antt check</code>.</li>
+<li>One true theorem and one false theorem, so the reader sees both results.</li>
+</ol>
+<p><strong>Risk.</strong> Third-party sources report about 12.7 GB of memory and 2 virtual CPUs for the free tier. Google does not publish these values and says that they change. With 2 CPUs, expect the build to take longer than the 15 minutes that upstream reports.</p>
+<h3 id="p5-a-small-open-model-writes-proofs">P5: A small open model writes proofs</h3>
+<p><strong>What it shows.</strong> A weak model with a strict checker can still give correct results, because the checker refuses every wrong proof.</p>
+<p><strong>What you build.</strong> Use the theorems from P2. Run an open code model on the Colab GPU. Give it the AnTT error after each failure, and let it try again. Plot the success rate against the number of attempts.</p>
+<p><strong>Expected difficulty.</strong> AnTT was published on 2026-12-17, so an older model has seen no AnTT text. Put <code>skills/antt/SKILL.md</code> in the prompt. A low success rate is a possible and useful result.</p>
+<h2 id="runpod-projects">RunPod projects</h2>
+<p>Catalog prices on 2026-12-19, for a CPU Pod:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Price for each vCPU-hour</th>
+<th>Memory for each vCPU</th>
+<th>16 vCPU</th>
+<th>Maximum container disk for 16 vCPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpu5g</code></td>
+<td>$0.046</td>
+<td>4 GB</td>
+<td>$0.736 per hour, 64 GB</td>
+<td>240 GB</td>
+</tr>
+<tr>
+<td><code>cpu3g</code></td>
+<td>$0.040</td>
+<td>4 GB</td>
+<td>$0.640 per hour, 64 GB</td>
+<td>160 GB</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Warning:</strong> A running Pod costs money until you stop it. Delete the Pod when the work is complete. Save results to another place first.</p>
+</blockquote>
+<h3 id="p6-build-the-rattle-compiler">P6: Build the Rattle compiler</h3>
+<p><strong>What it shows.</strong> A complete toolchain from source, with two final builds that are equal byte for byte.</p>
+<p><strong>What you do.</strong> Use a 16 vCPU Pod with 64 GB. Run the commands in <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source">the build section</a>. Save <code>rattle/build/rattle</code> and its hash.</p>
+<p><strong>Cost estimate.</strong> 4 to 6 hours at $0.736 per hour is $2.94 to $4.42. This assumes that 16 vCPUs are as fast as the 12 cores that upstream used. A vCPU is often one thread and not one core, so the time can be longer.</p>
+<p><strong>After the build.</strong> Upstream says that you need 16 GiB of memory to use the compiler. The compiler is statically linked, so a copy can possibly run in WSL. We did not test this. WSL must get more than its current 15 GB first.</p>
+<h3 id="p7-from-rust-to-proved-in-three-steps">P7: From Rust to proved, in three steps</h3>
+<p><strong>What it shows.</strong> The path that a Rust team can follow.</p>
+<p><strong>What you build.</strong> Start from the repository's <code>bank</code> program.</p>
+<ol>
+<li>Build it in the Rust dialect. The proof covers memory safety.</li>
+<li>Move <code>transfer</code> to plain Rattle. Add the contract that the total does not change.</li>
+<li>Put the bug from P1 in the body. Show the open goal that the build prints.</li>
+</ol>
+<p>The proof in this project is about the code that runs. The proof in P1 is about a separate model.</p>
+<h3 id="p8-verified-zlib-against-other-libraries">P8: Verified zlib against other libraries</h3>
+<p><strong>What it shows.</strong> Verified code can compete on speed.</p>
+<p><strong>What you build.</strong> Build the <code>faster</code> variant of <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md">the zlib example</a>. Compare it with Python's <code>zlib</code> and with libdeflate on your own files. Draw speed against compressed size.</p>
+<p><strong>Limits.</strong></p>
+<ul>
+<li>The upstream benchmark takes about 35 hours of one core and 25 GB of disk. Use its <code>FILES</code> variable to select fewer files.</li>
+<li>The <code>assembly</code> variant needs AVX-512 with VBMI2, VNNI, and VPOPCNTDQ.</li>
+<li>A shared Pod gives timings that vary. Repeat each measurement, and report the range.</li>
+</ul>
+<h3 id="p9-verified-ray-tracer-gallery">P9: Verified ray tracer gallery</h3>
+<p><strong>What it shows.</strong> A picture whose renderer has a proof that starts from the physics.</p>
+<p><strong>What you build.</strong> Render the repository's scenes with <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer/README.md">the ray tracer</a>. Then make one scene of your own. Run the scene checker on it before the render. The checker refuses a scene with coincident faces of different materials, a fault that causes z-fighting.</p>
+<p><strong>Limit.</strong> The theorem does not bound the error of one image. It says that the algorithm converges to the rendering equation.</p>
+<h3 id="p10-check-mathlib-and-the-grh-proof">P10: Check Mathlib and the GRH proof</h3>
+<p><strong>What it shows.</strong> The checker for your programs also checks research mathematics.</p>
+<p><strong>What you do.</strong> Build AnTT. Run <code>antt/mathlib/tools/run.sh library - ../work</code> for Mathlib, which does not need Lean. The GRH target also needs Lean 4.35.0, 26 GiB of memory, 9 GB of disk, and a Lean build of about one hour.</p>
+<p><strong>Limit.</strong> The GRH proof has no peer review yet. Say this in every demonstration.</p>
+<h3 id="p11-open-models-against-claude">P11: Open models against Claude</h3>
+<p><strong>What it shows.</strong> Which models can write proofs in a language that is new to them.</p>
+<p><strong>What you build.</strong> Run P2 with several open models on a GPU Pod. An RTX 4090 with 24 GB costs $0.89 per hour on Secure Cloud. An A40 with 48 GB costs $0.59 per hour. Run <code>antt check</code> on the CPU of the same Pod.</p>
+<p><strong>Control.</strong> Give each model the same skill text, the same number of attempts, and the same theorems.</p>
+<h2 id="project-for-a-machine-that-you-must-test-first">Project for a machine that you must test first</h2>
+<h3 id="p12-linux-or-doom-on-the-processor-model">P12: Linux or Doom on the processor model</h3>
+<p><strong>What it shows.</strong> The model that the proofs use is complete enough to run real software.</p>
+<p><strong>What you do.</strong> Use the scripts in <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-examples/README.md"><code>x86-model/x86-examples</code></a>. Each script downloads its files, runs, and compares the result with the expected output.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Command</th>
+<th>Upstream time on a Sapphire Rapids server</th>
+<th>Host needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux to a shell</td>
+<td><code>x86-examples/linux/run.sh shell</code></td>
+<td>5 minutes</td>
+<td>Boot mode. Upstream gives no minimum host kernel for this mode</td>
+</tr>
+<tr>
+<td>Doom, 70 frames</td>
+<td><code>x86-examples/doom/run.sh</code></td>
+<td>15 minutes</td>
+<td>User mode: Linux 6.7 or later, Landlock, 9 GiB of address space</td>
+</tr>
+<tr>
+<td>Python and NumPy</td>
+<td><code>x86-examples/python/run.sh</code></td>
+<td>17 minutes</td>
+<td>User mode, as above</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status.</strong> We did not run these scripts. Try the Linux demo in WSL first, because boot mode does not use the host shim that needs Linux 6.7. A Pod is a container and uses the kernel of its host. Thus check <code>uname -r</code> and Landlock on a Pod before you start Doom.</p>
+<p><strong>Warning about the claim.</strong> A run shows that the model can run the program. It does not show that the program is correct.</p>
+<h2 id="evidence-for-this-page">Evidence for this page</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laptop memory, CPU flags, and WSL kernel</td>
+<td>Measured on the laptop on 2026-12-19</td>
+</tr>
+<tr>
+<td>AnTT runs on the laptop</td>
+<td>Measured. See the <a href="../getting-started/quickstart.html">quickstart</a></td>
+</tr>
+<tr>
+<td>Memory, time, and disk for the other builds</td>
+<td>Upstream documents. Not run here</td>
+</tr>
+<tr>
+<td>RunPod prices</td>
+<td>RunPod catalog on 2026-12-19. No Pod was created</td>
+</tr>
+<tr>
+<td>Colab limits</td>
+<td>Third-party reports. Google's <a href="https://research.google.com/colaboratory/faq.html">FAQ</a> gives no fixed values</td>
+</tr>
+</tbody>
+</table>
+<footer>Generated from <code>guides/showcase-projects.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

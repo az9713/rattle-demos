@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AnTT, the proof assistant</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="antt-the-proof-assistant">AnTT, the proof assistant</h1>
+<p>AnTT checks every contract and proof in Rattle. It also works alone, without the Rattle compiler. It is the part of the repository that needs the least memory and time to build: upstream says about 15 minutes and 9 GiB. Start with <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/docs/primer.md">the primer</a> to write AnTT.</p>
+<h2 id="why-the-authors-made-a-new-proof-assistant">Why the authors made a new proof assistant</h2>
+<p>Lean, Agda, and Rocq already exist. AnTT makes different choices because agents are its main users:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Effect on an agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inference uses predictable algorithms</td>
+<td>The agent writes more annotations, and gets fewer surprising failures</td>
+</tr>
+<tr>
+<td>A tactic is a term, with no changing goal state</td>
+<td>Each step can be read alone</td>
+</tr>
+<tr>
+<td>Definitions are closed by default</td>
+<td>A change in one definition does not slow or break distant proofs</td>
+</tr>
+<tr>
+<td>The cache works for each declaration</td>
+<td>A check after a small edit is fast</td>
+</tr>
+<tr>
+<td>Messages and reports are available as data (<code>antt report</code>)</td>
+<td>A program can read the result</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-theory">The theory</h2>
+<p>AnTT implements Cartesian cubical type theory. The practical points are:</p>
+<ul>
+<li>A proposition is a type, and a proof is a value of that type.</li>
+<li>Equality, <code>x ≡ y</code>, is a path from <code>x</code> to <code>y</code>.</li>
+<li>A data type can have path constructors. They make two values equal.</li>
+</ul>
+<p>The <code>Bag</code> example shows the third point. <code>swap</code> makes two orders of the same numbers equal. A function from <code>Bag</code> must then respect <code>swap</code>. You cannot write a function that depends on the order, because AnTT refuses it. The full file is <a href="../../examples/bag/Lib.antt"><code>examples/bag/Lib.antt</code></a>.</p>
+<pre><code class="language-antt">data Bag : Type 0 where
+  [] : Bag
+  ◌∷◌ : ℕ → Bag → Bag
+  swap : (x y : ℕ) (xs : Bag) → x ∷ y ∷ xs ≡ y ∷ x ∷ xs
+</code></pre>
+<h2 id="commands">Commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>antt check --allow-holes FILE</code></td>
+<td>Work on one file. It prints goals and errors.</td>
+</tr>
+<tr>
+<td><code>antt check src</code></td>
+<td>Final check. Status 0 means no holes and no errors.</td>
+</tr>
+<tr>
+<td><code>antt info FILE:LINE:COL</code></td>
+<td>Show the goal of a hole, or the type of a name.</td>
+</tr>
+<tr>
+<td><code>antt type FILE NAME</code></td>
+<td>Show the type of a definition.</td>
+</tr>
+<tr>
+<td><code>antt nf FILE NAME</code></td>
+<td>Evaluate a definition.</td>
+</tr>
+<tr>
+<td><code>antt report FILE</code></td>
+<td>Write the check result as JSON.</td>
+</tr>
+<tr>
+<td><code>antt fmt FILE</code></td>
+<td>Format a file.</td>
+</tr>
+<tr>
+<td><code>antt lsp</code></td>
+<td>Start the language server for an editor.</td>
+</tr>
+</tbody>
+</table>
+<p>The exit status is 0 (accepted), 1 (refused), 2 (wrong call), or 3 (a limit was met).</p>
+<h2 id="tactics">Tactics</h2>
+<table>
+<thead>
+<tr>
+<th>Tactic</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>omega</code></td>
+<td>Linear arithmetic on native numbers</td>
+</tr>
+<tr>
+<td><code>grind</code></td>
+<td>Equations, cases, and arithmetic together</td>
+</tr>
+<tr>
+<td><code>grind_qf</code></td>
+<td>Case splits and equations. Upstream suggests it for <code>Bool</code>, enums, and <code>Option</code></td>
+</tr>
+<tr>
+<td><code>simp</code></td>
+<td>Rewriting with a list of facts</td>
+</tr>
+<tr>
+<td><code>rw</code></td>
+<td>One rewrite with a named fact</td>
+</tr>
+</tbody>
+</table>
+<p>No tactic does induction. Write a recursive function that returns the proof.</p>
+<h2 id="the-two-kernels">The two kernels</h2>
+<p>A kernel is the small program that decides if a finished proof term is valid.</p>
+<table>
+<thead>
+<tr>
+<th>Kernel</th>
+<th>Used by</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main kernel, <code>kernels/judge</code></td>
+<td><code>antt check</code></td>
+<td>Tests</td>
+</tr>
+<tr>
+<td>Proved kernel, <code>kernels/proved</code></td>
+<td><code>antt-core</code></td>
+<td>A proof in Lean that its rules give no axiom-free proof of false. The authors did not publish this proof.</td>
+</tr>
+</tbody>
+</table>
+<p>To check a theorem with both kernels:</p>
+<pre><code class="language-sh">export ANTT_CACHE_DIR=$(mktemp -d)
+antt check src
+antt-core --show NAME $ANTT_CACHE_DIR
+</code></pre>
+<p><code>NAME</code> is the full name of the definition, such as <code>std.Nat.add_comm</code>.</p>
+<h2 id="scale">Scale</h2>
+<ul>
+<li>The <code>mathlib/</code> folder has all but 88 of 230,940 Mathlib theorems. A cold check takes about 6 minutes on 16 cores (preliminary).</li>
+<li>The GRH target has 1.4 GB of proof terms. On 16 cores it needs about 10 minutes, 26 GiB of memory, and 9 GB of disk. The Lean build before it takes about an hour.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Upstream vouches for results on x86-64 Linux only.</li>
+<li>There is no <code>sorry</code>. Use a hole, <code>?</code>.</li>
+<li>There is no library search command. Use <code>rg</code> on the library folders.</li>
+<li>Both kernels are new. The upstream overview says that they are "only days old".</li>
+</ul>
+<footer>Generated from <code>concepts/antt.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

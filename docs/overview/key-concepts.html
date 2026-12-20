@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Key concepts</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="key-concepts">Key concepts</h1>
+<p>Each term has one meaning in these docs.</p>
+<h2 id="the-language">The language</h2>
+<p><strong>Contract</strong> — The <code>requires</code> and <code>ensures</code> clauses of a function. Example: <code>requires { index &lt; length self.now }</code>.</p>
+<p><strong><code>requires</code></strong> — A fact that each verified caller must prove before the call. Nothing checks it at run time.</p>
+<p><strong><code>ensures</code></strong> — A fact that is true if the function returns.</p>
+<p><strong>Clause</strong> — One <code>requires</code>, <code>ensures</code>, or similar block. The text in the braces is an AnTT proposition, and it never runs.</p>
+<p><strong><code>#[total]</code></strong> — An attribute. The function does not panic, and it ends if no thread is starved. Total code does no IO, because a system call can block.</p>
+<p><strong><code>#[never_panics]</code></strong> — An attribute. The function does not panic, but it can run forever.</p>
+<p><strong><code>#[unconfined]</code></strong> — An attribute. The function can do any IO and can exit. <code>println!</code> needs it.</p>
+<p><strong>Ghost</strong> — Text that exists only for proofs. Ghost fields and ghost members do not exist in the executable.</p>
+<p><strong>Invariant</strong> — A fact that stays true. A loop invariant is true at each iteration. A type invariant is true for every value of the type.</p>
+<p><strong>Measure</strong> — A number that decreases at each iteration. It shows that a loop ends.</p>
+<p><strong>Model</strong> — The mathematical value that represents a Rattle value in a contract. Example: the model of a <code>Vec&lt;u8&gt;</code> is a list of natural numbers.</p>
+<p><strong><code>now</code>, <code>old</code>, <code>new</code></strong> — The views of a reference. <code>x.now</code> is the value behind a <code>&amp;</code>. <code>x.old</code> and <code>x.new</code> are the values behind a <code>&amp;mut</code> before and after the borrow.</p>
+<p><strong>Linear type</strong> — A type whose values must be consumed exactly once. This is the default in Rattle. A type that has <code>Drop</code> can go out of scope.</p>
+<p><strong>Rust dialect</strong> — A mode that you select with <code>#![dialect(Rust)]</code> or with a <code>.rs</code> file. Overflows and bad indices panic, as in Rust. The proof then covers memory safety only.</p>
+<p><strong>Dev build and O3 build</strong> — The two kinds of output. An O3 build is optimized.</p>
+<h2 id="proofs">Proofs</h2>
+<p><strong>AnTT</strong> — The proof assistant. Contracts, specifications, and proofs are AnTT text in <code>.antt</code> files.</p>
+<p><strong>Goal</strong> — One fact that needs a proof. The build prints each open goal.</p>
+<p><strong>Tactic</strong> — A procedure that searches for a proof. Examples: <code>grind</code> (equations, cases, and arithmetic), <code>omega</code> (linear arithmetic), <code>simp</code> (rewriting).</p>
+<p><strong>Hole</strong> — A <code>?</code> in a proof. AnTT prints the goal and the known facts at that position.</p>
+<p><strong>Axiom</strong> — A fact that a proof assumes. Proofs cannot use an axiom by default. A crate must list each axiom in its Bazel file.</p>
+<p><strong>Twin</strong> — A copy in AnTT of a Rattle function. Contracts cannot call Rattle functions, so they use the twin. The compiler proves that the function and the twin agree, so you do not need to trust the twin.</p>
+<p><strong>Kernel</strong> — The small program in AnTT that checks finished proof terms. The elaborator and the tactics are outside the kernel.</p>
+<p><strong>Elaborator</strong> — The part of AnTT that changes source text into full proof terms.</p>
+<p><strong>Separation logic</strong> — The logic for memory ownership. Code that uses raw pointers needs a handwritten proof in this logic.</p>
+<p><strong>Verdict</strong> — The result of a verified build, and the axioms that the result depends on.</p>
+<p><strong>Cubical type theory</strong> — The mathematical system that AnTT implements. Equality <code>x ≡ y</code> is a path from <code>x</code> to <code>y</code>. You do not need this theory to write Rattle contracts.</p>
+<h2 id="the-toolchain">The toolchain</h2>
+<p><strong>MIR</strong> — The compiler's intermediate representation. It has exact formal semantics. All proofs about Rattle code are proofs about MIR.</p>
+<p><strong>Front end</strong> — The part that changes source text into MIR. It is trusted.</p>
+<p><strong>Backend</strong> — The part that changes MIR into machine code. Its source is proved.</p>
+<p><strong>Bootstrap</strong> — The procedure that builds the Rattle compiler from source. AnTT runs the first, slow compiler.</p>
+<p><strong>Trusted base</strong> — All the parts that must be correct for a proof to mean what it says.</p>
+<p><strong>Bazel</strong> — The build system that Rattle uses. Install Bazelisk as <code>bazel</code>.</p>
+<h2 id="the-processor-model">The processor model</h2>
+<p><strong>x86-model</strong> — The formal model of x86-64 processors and Linux processes.</p>
+<p><strong><code>x86-run</code></strong> — The program that executes a real Linux binary, or boots a kernel, on the model.</p>
+<p><strong>User mode and boot mode</strong> — The two modes of <code>x86-run</code>. User mode runs one program, and your Linux kernel answers calls about files, sockets, and time. Boot mode runs a full kernel on a modeled machine.</p>
+<footer>Generated from <code>overview/key-concepts.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

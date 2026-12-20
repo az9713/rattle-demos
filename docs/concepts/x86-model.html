@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The x86 and Linux model</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="the-x86-and-linux-model">The x86 and Linux model</h1>
+<p><code>x86-model/</code> is a mathematical description of what an x86-64 processor does. The Rattle backend proves its output against the AnTT version. The Lean version is executable, so you can run real programs on it.</p>
+<h2 id="parts">Parts</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Contents</th>
+<th>Versions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x86</code></td>
+<td>Decoder, encoder, instructions, memory order, paging, interrupts, virtual machines</td>
+<td>Lean, AnTT</td>
+</tr>
+<tr>
+<td><code>x86-user</code></td>
+<td>Linux processes on top of the processor</td>
+<td>Lean, AnTT</td>
+</tr>
+<tr>
+<td><code>x86-run</code></td>
+<td>Runs binaries and boots Linux on the model</td>
+<td>Lean</td>
+</tr>
+<tr>
+<td><code>x86-examples</code></td>
+<td>Scripts for Linux, Doom, GCC, Java, nginx, Python, Lean, and KVM</td>
+<td>Scripts</td>
+</tr>
+<tr>
+<td><code>x86-demo</code></td>
+<td>A small verified compiler</td>
+<td>Lean</td>
+</tr>
+</tbody>
+</table>
+<h2 id="why-an-executable-model-matters">Why an executable model matters</h2>
+<p>A proof about a program is only as good as the model of the machine. If the model says that an instruction does one thing and the chip does another, the proof has no value. The authors run large programs on the model and fuzz it against real chips to find such differences. This is a test, not a proof.</p>
+<p>The authors also state how weak the test is. They broke rules in copies of the model on purpose, and many example runs still passed. No example failed when arithmetic never set the parity flag.</p>
+<h2 id="two-ways-to-run-a-program">Two ways to run a program</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>User mode</th>
+<th>Boot mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command</td>
+<td><code>x86-run PROGRAM</code></td>
+<td><code>x86-run --boot KERNEL</code></td>
+</tr>
+<tr>
+<td>What the model covers</td>
+<td>One process, its memory, threads, and signals</td>
+<td>The processor, firmware, kernel, and all programs</td>
+</tr>
+<tr>
+<td>What your computer supplies</td>
+<td>Files, sockets, time</td>
+<td>The serial console</td>
+</tr>
+<tr>
+<td>Host needs</td>
+<td>Linux 6.7 or later, Landlock, 9 GiB of address space</td>
+<td>x86-64 Linux. <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-run/docs/BOOT.md">The boot document</a> says that this mode does not use the host shim</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td><code>doom</code>, <code>gcc</code>, <code>java</code>, <code>lean</code>, <code>nginx</code>, <code>python</code></td>
+<td><code>linux</code>, <code>kvm</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Warning:</strong> <code>x86-run</code> is not a security sandbox. A program in user mode can read any file that your user can read. Run an untrusted program in a virtual machine.</p>
+</blockquote>
+<h2 id="speed">Speed</h2>
+<p>User mode runs about 250,000 instructions each second on a Sapphire Rapids server. Upstream measured these times on that server:</p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Steps</th>
+<th>Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nginx</code></td>
+<td>43 million</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>linux</code></td>
+<td>52 million</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>java</code></td>
+<td>150 million</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>gcc</code></td>
+<td>230 million</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>doom</code> (70 frames)</td>
+<td>250 million</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>kvm</code></td>
+<td>48 million</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>python</code></td>
+<td>340 million</td>
+<td>17</td>
+</tr>
+<tr>
+<td><code>lean</code></td>
+<td>720 million</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-verified-compiler-in-lean">The verified compiler in Lean</h2>
+<p><code>x86-demo</code> compiles an expression to a Linux executable. Its theorem, <code>CompilerCorrect</code>, says that the executable prints the value of the expression.</p>
+<pre><code class="language-sh">cd x86-model/x86-demo
+lake build
+.lake/build/bin/compile 1 2 add 7 mul neg &gt; program
+chmod +x program
+./program
+</code></pre>
+<p>The expected output is <code>-21</code>. The input is in postfix notation: <code>-((1 + 2) * 7)</code>.</p>
+<p>This demo needs Lean but does not need AnTT or the Rattle compiler.</p>
+<h2 id="limits-of-the-model">Limits of the model</h2>
+<ul>
+<li>The model is known to miss some rare executions.</li>
+<li>The claim about Linux is for the intended behavior of Linux 6.18. Upstream does not claim that any release matches.</li>
+<li>The AnTT and Lean versions are assumed to be equivalent. No proof shows this.</li>
+</ul>
+<footer>Generated from <code>concepts/x86-model.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

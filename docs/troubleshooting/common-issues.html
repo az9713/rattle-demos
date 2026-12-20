@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Common issues</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="common-issues">Common issues</h1>
+<p>The first three sections describe failures that we had on a Windows 11 laptop on 2026-12-19. The other sections come from the upstream documents.</p>
+<h2 id="git-clone-on-windows-ends-with-unable-to-checkout-working-tree-or-invalid-path"><code>git clone</code> on Windows ends with "unable to checkout working tree" or "invalid path"</h2>
+<p><strong>Cause:</strong> The repository has file names that Windows or Git for Windows refuses. The names are <code>con.rs</code>, <code>Con.antt</code>, and <code>pushout_iso*.antt</code>.</p>
+<p><strong>Fix:</strong> Clone into the Linux file system of WSL. Rattle needs Linux, so this is the correct place for all builds.</p>
+<pre><code class="language-bash">cd ~
+git clone https://github.com/anthropics/rattle.git
+</code></pre>
+<p><strong>If you also want a copy on Windows to read:</strong> Run these commands in Git Bash, in the folder of the failed clone. They leave out 22 files.</p>
+<pre><code class="language-bash">git config core.longpaths true
+git sparse-checkout init --no-cone
+printf '%s\n' '/*' '!con.rs' '!Con.antt' \
+  '!/antt/port/cubical/overrides/Cubical.Hits.Pushout.Properties/' \
+  '!/antt/third_party/cubical/overrides/Cubical.Hits.Pushout.Properties/' \
+  &gt; .git/info/sparse-checkout
+git -c core.protectNTFS=false reset --hard HEAD
+</code></pre>
+<blockquote>
+<p><strong>Warning:</strong> <code>git reset --hard</code> deletes local changes. Use it only in a new clone.</p>
+</blockquote>
+<p><code>core.protectNTFS=false</code> turns off a Git safety check for this one command. Do not use it with a repository that you do not trust.</p>
+<h2 id="a-source-file-on-windows-contains-only-a-path">A source file on Windows contains only a path</h2>
+<p><strong>Cause:</strong> The repository has 1,281 symbolic links. With <code>core.symlinks=false</code>, Git for Windows writes each link as a text file. For example, <code>rattle/tests/programs/vec/vec/src/lib.rt</code> contains only a path to a file under <code>rattle/third_party</code>.</p>
+<p><strong>Fix:</strong> Open the file at that path, or read the copy in WSL.</p>
+<h2 id="downloads-in-wsl-fail-with-cannot-decrypt-peers-message-or-early-eof">Downloads in WSL fail with "cannot decrypt peer's message" or "early EOF"</h2>
+<p><strong>Cause:</strong> Large downloads were damaged on the WSL network path of this laptop. The same files downloaded correctly on Windows. We did not find the root cause.</p>
+<p><strong>Fix for the repository:</strong> Clone in WSL from the Windows copy. Replace <code>YOU</code> with your Windows user name.</p>
+<pre><code class="language-bash">git clone file:///mnt/c/Users/YOU/Downloads/rattle ~/rattle
+</code></pre>
+<p><strong>Fix for the Rust toolchain:</strong> Download the files on Windows, and give <code>rustup</code> the local folder.</p>
+<ol>
+<li>In Git Bash on Windows, download the files.</li>
+</ol>
+<pre><code class="language-bash">mkdir -p ~/Downloads/rust-dist/dist/2026-08-15
+cd ~/Downloads/rust-dist/dist/2026-08-15
+B=https://static.rust-lang.org/dist/2026-08-15
+curl -fO $B/channel-rust-nightly.toml -O $B/channel-rust-nightly.toml.sha256
+for c in rustc cargo rust-std clippy rustfmt; do
+  curl -fO $B/$c-nightly-x86_64-unknown-linux-gnu.tar.xz
+done
+</code></pre>
+<ol start="2">
+<li>In WSL, install from that folder. Replace <code>YOU</code> with your Windows user name. <code>rustup</code> checks the hash of each file.</li>
+</ol>
+<pre><code class="language-bash">RUSTUP_DIST_SERVER=file:///mnt/c/Users/YOU/Downloads/rust-dist \
+  rustup toolchain install nightly-2026-08-15 --profile minimal -c clippy -c rustfmt
+</code></pre>
+<p>A message about a failed <code>rustup</code> self-update is harmless. Confirm the toolchain with <code>rustc --version</code>.</p>
+<h2 id="antt-says-that-a-definition-does-not-unfold"><code>antt</code> says that a definition does not unfold</h2>
+<p><strong>Cause:</strong> AnTT keeps each definition closed, also in its own file.</p>
+<p><strong>Fix:</strong> Add the line <code>unfolding NAME</code> below the signature of the theorem.</p>
+<pre><code class="language-antt">total : sum (7 ∷ 8 ∷ 9 ∷ []) ≡ 24
+unfolding sum
+total = refl
+</code></pre>
+<h2 id="antt-check-srclibantt-accepts-a-project-that-has-errors"><code>antt check src/Lib.antt</code> accepts a project that has errors</h2>
+<p><strong>Cause:</strong> A check of one file does not check the child modules that the file does not import.</p>
+<p><strong>Fix:</strong> Check the folder.</p>
+<pre><code class="language-bash">antt check src
+</code></pre>
+<h2 id="the-rattle-bootstrap-prints-nothing-for-a-long-time">The Rattle bootstrap prints nothing for a long time</h2>
+<p><strong>Cause:</strong> This is normal. Upstream says that a correct run can be silent for an hour.</p>
+<p><strong>Fix:</strong> Wait. Confirm with <code>top</code> that a process uses the CPU. Do not start a second run, because two builds that share a cache overwrite each other's modules.</p>
+<h2 id="the-rattle-bootstrap-stops-for-lack-of-memory">The Rattle bootstrap stops for lack of memory</h2>
+<p><strong>Cause:</strong> The bootstrap needs 32 GiB. WSL gets half of the computer's memory by default. On this laptop that is 15 GB.</p>
+<p><strong>Fix:</strong> Use a machine with 64 GB. Project P6 in <a href="../guides/showcase-projects.html">the project guide</a> gives the machine type and the price.</p>
+<h2 id="x86-run-does-not-run-a-program-in-wsl"><code>x86-run</code> does not run a program in WSL</h2>
+<p><strong>Cause:</strong> User mode needs Linux 6.7 or later and Landlock. The WSL kernel on this laptop is 6.6.87.2.</p>
+<p><strong>Fix:</strong> Use a machine with a newer kernel. Check it with this command:</p>
+<pre><code class="language-bash">uname -r
+</code></pre>
+<h2 id="a-contract-proves-but-the-program-is-wrong">A contract proves, but the program is wrong</h2>
+<p><strong>Cause:</strong> The contract is weaker than you intended. The build gives no warning.</p>
+<p><strong>Fix:</strong> Put a fault in the body. Build again. If the build accepts the fault, make the contract stronger. <a href="../concepts/trust-chain.html">The trust chain</a> has more checks.</p>
+<footer>Generated from <code>troubleshooting/common-issues.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

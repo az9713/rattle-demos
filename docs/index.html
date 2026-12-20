@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Rattle: technical documentation</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="index.html">Docs home</a></nav>
+<h1 id="rattle-technical-documentation">Rattle: technical documentation</h1>
+<p>Rattle is a Rust-like language whose compiler builds a program only when a proof checker accepts its contracts. These docs explain the <a href="https://github.com/anthropics/rattle">anthropics/rattle</a> repository at commit <code>3237c1496</code>, and suggest projects that show what it does.</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What is inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="overview/what-is-rattle.html">What is Rattle?</a></td>
+<td>The purpose, the three artifacts, the demos, and the limits</td>
+</tr>
+<tr>
+<td><a href="overview/key-concepts.html">Key concepts</a></td>
+<td>A definition of each term</td>
+</tr>
+<tr>
+<td><a href="getting-started/quickstart.html">Quickstart</a></td>
+<td>Build the AnTT proof checker on a Windows laptop, and check a theorem</td>
+</tr>
+<tr>
+<td><a href="concepts/rattle-language.html">The Rattle language</a></td>
+<td>Contracts, goals, dialects, loops, and the agent loop</td>
+</tr>
+<tr>
+<td><a href="concepts/antt.html">AnTT</a></td>
+<td>The proof assistant, its commands, its tactics, and its kernels</td>
+</tr>
+<tr>
+<td><a href="concepts/x86-model.html">The x86 and Linux model</a></td>
+<td>The processor model, and how to run programs on it</td>
+</tr>
+<tr>
+<td><a href="concepts/trust-chain.html">The trust chain</a></td>
+<td>What is proved, what is tested, and what is trusted</td>
+</tr>
+<tr>
+<td><a href="guides/showcase-projects.html">Showcase projects</a></td>
+<td>12 projects for the laptop, Colab, and RunPod</td>
+</tr>
+<tr>
+<td><a href="troubleshooting/common-issues.html">Common issues</a></td>
+<td>Windows checkout failures, WSL downloads, and limits</td>
+</tr>
+</tbody>
+</table>
+<p>New to formal verification? Read <a href="overview/what-is-rattle.html">What is Rattle?</a> first. Then do the <a href="getting-started/quickstart.html">quickstart</a>.</p>
+<h2 id="maintenance">Maintenance</h2>
+<ul>
+<li>These docs track upstream commit <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code>. Compare them again after an upstream change.</li>
+<li>Prices and cloud limits in the showcase guide are from 2026-12-19. Check them before you spend money.</li>
+<li>The <code>.html</code> files are generated from the <code>.md</code> files. Do not edit the <code>.html</code> files. After each Markdown change, run <code>python ~/.claude/skills/technical-docs-writer/scripts/md_to_html.py docs</code>.</li>
+<li>Change the docs in the same commit as the demo that they describe.</li>
+</ul>
+<footer>Generated from <code>index.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

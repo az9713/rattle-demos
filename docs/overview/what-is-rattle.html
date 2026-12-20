@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>What is Rattle?</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="what-is-rattle">What is Rattle?</h1>
+<p>Rattle is a Rust-like programming language whose compiler refuses to build a program until a proof checker accepts its correctness proofs. Anthropic published it on 2026-12-17 as a research preview under Apache-2.0. The authors do not maintain it and do not accept contributions.</p>
+<h2 id="the-problem-that-rattle-addresses">The problem that Rattle addresses</h2>
+<p>A unit test checks the inputs that its author selected. An input that no test covers can still cause an overflow, an out-of-bounds read, or a wrong result.</p>
+<p>A proof covers every input that the contract allows. The cost was always the human work to write the proof. Rattle assumes that AI agents write most of the code and most of the proofs. A person then reads the contract, and a program checks the proof.</p>
+<p>The result is a change in what you review:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Tests</th>
+<th>Rattle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inputs covered</td>
+<td>The inputs in the test files</td>
+<td>All inputs that satisfy <code>requires</code></td>
+</tr>
+<tr>
+<td>What a person reviews</td>
+<td>The code and the tests</td>
+<td>The contracts, the <code>specs/</code> folder, and the build file</td>
+</tr>
+<tr>
+<td>What a wrong implementation does</td>
+<td>Passes if no test covers the fault</td>
+<td>Does not build</td>
+</tr>
+<tr>
+<td>What a wrong specification does</td>
+<td>Passes</td>
+<td>Also passes. No tool finds this fault for you</td>
+</tr>
+</tbody>
+</table>
+<p>The last row is the main limit. A proof shows that the code agrees with the contract. It does not show that the contract says what you wanted.</p>
+<h2 id="the-three-artifacts">The three artifacts</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>What it is</th>
+<th>Written in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md"><code>rattle/</code></a></td>
+<td>The language: compiler, program logic, standard library, examples</td>
+<td>Rattle and AnTT</td>
+</tr>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md"><code>antt/</code></a></td>
+<td>AnTT (say "ant"): the proof assistant that holds all contracts and proofs</td>
+<td>Rust</td>
+</tr>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/README.md"><code>x86-model/</code></a></td>
+<td>A formal model of x86-64 processors and of Linux processes</td>
+<td>Lean and AnTT</td>
+</tr>
+</tbody>
+</table>
+<p>Two small folders support agents: <code>skills/rattle</code> and <code>skills/antt</code>. They use the Agent Skills format, so Claude Code can load them.</p>
+<h2 id="how-the-artifacts-connect">How the artifacts connect</h2>
+<pre><code class="language-text"> your program (.rt)          your contracts (requires / ensures)
+        |                                |
+        v                                v
+ front end (TRUSTED)  -----------&gt;  proof obligations over MIR
+        |                                |
+        v                                v
+      MIR                      AnTT checks each proof (TRUSTED)
+        |
+        v
+ backend (source PROVED to keep the meaning of MIR)
+        |
+        v
+ x86-64 Linux executable  -----&gt; meets its contract on the x86-model
+                                 (model match to real chips: TESTED)
+</code></pre>
+<p>MIR is the compiler's intermediate representation. It is a simple form of the program, between the source text and the machine code. Rattle defines the exact meaning of MIR, and all proofs are about MIR.</p>
+<h2 id="a-typical-flow">A typical flow</h2>
+<ol>
+<li>You write a function and its contract.</li>
+<li>The compiler changes the function and the contract into a list of goals. A goal is one fact that needs a proof.</li>
+<li>The borrow checker's result answers the routine memory goals.</li>
+<li>A default tactic tries the other goals. A tactic is a procedure that searches for a proof.</li>
+<li>The build prints each goal that stays open, with the facts that the proof can use.</li>
+<li>You or an agent write a proof for each open goal.</li>
+<li>The build makes an executable only when no goal is open.</li>
+</ol>
+<p>Read <a href="../concepts/rattle-language.html">the Rattle language</a> for this flow with real code.</p>
+<h2 id="what-the-demos-show">What the demos show</h2>
+<p>All performance figures below are the authors' own figures. They mark the performance figures as preliminary. We did not reproduce them.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Claim</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/exprc/README.md"><code>exprc</code></a></td>
+<td>A compiler for arithmetic expressions. Its theorem: the executable prints what the interpreter returns.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md"><code>zlib</code></a></td>
+<td>Decompresses whole files about 1.5x as fast as libdeflate. Three implementations meet one 500-line specification. One of them uses inline AVX-512 assembly.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer/README.md"><code>ray_tracer</code></a></td>
+<td>Takes 0.9x to 1.0x the time of an Intel Embree renderer on scenes with millions of shapes, and 1.2x to 1.6x on small scenes.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/rounding/README.md"><code>rounding</code></a></td>
+<td>Seventeen <code>f32</code> functions return the nearest <code>f32</code> for every argument.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/README.md"><code>antt/mathlib</code></a></td>
+<td>All but 88 of 230,940 Mathlib theorems, translated and checked in about 6 minutes on 16 cores.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/README.md">GRH</a></td>
+<td>An existing Lean proof of the Generalized Riemann Hypothesis, translated into 1.4 GB of proof terms. That proof has no peer review yet.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-examples/README.md"><code>x86-examples</code></a></td>
+<td>Linux, GCC, Python, Java, nginx, and Doom run on the processor model.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-rattle-is-not">What Rattle is not</h2>
+<ul>
+<li><strong>Not for production.</strong> The README says that Rattle is not security audited, and that you must not use it for untrusted or malicious code.</li>
+<li><strong>Not portable.</strong> The only target is x86-64 Linux, without glibc. There is no native Windows, macOS, or ARM version.</li>
+<li><strong>Not a GPU language.</strong> We found no GPU target in the repository documents. A GPU does not make a build or a proof faster.</li>
+<li><strong>Not a Rust replacement.</strong> There are no procedural macros, no build scripts, no package registry, and no <code>union</code>.</li>
+<li><strong>Not a guarantee about time, memory, or side channels.</strong> A verified program can still stop because it has no more stack or heap.</li>
+</ul>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="key-concepts.html">Key concepts</a> defines each term.</li>
+<li><a href="../concepts/trust-chain.html">The trust chain</a> shows exactly which parts are proved, tested, or trusted.</li>
+<li><a href="../getting-started/quickstart.html">Quickstart</a> builds the proof checker on a Windows laptop.</li>
+</ul>
+<footer>Generated from <code>overview/what-is-rattle.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

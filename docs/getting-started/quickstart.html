@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Quickstart: check a theorem on a Windows laptop</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="quickstart-check-a-theorem-on-a-windows-laptop">Quickstart: check a theorem on a Windows laptop</h1>
+<p>Build AnTT, the proof checker of Rattle, and check one true theorem and one false theorem. The build took 19 minutes on our laptop.</p>
+<p>We ran each step below on 2026-12-19, except the plain clone in step 1 and the toolchain download in step 2. Those two downloads failed on our network, and we used the fixes in <a href="../troubleshooting/common-issues.html">common issues</a>.</p>
+<blockquote>
+<p><strong>Note:</strong> This quickstart does not build the Rattle compiler. The compiler build needs 32 GiB of memory and four to six hours. Project P6 in <a href="../guides/showcase-projects.html">the project guide</a> covers it.</p>
+</blockquote>
+<h2 id="prerequisites">Prerequisites</h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Check</th>
+<th>Measured on this laptop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WSL 2 with Ubuntu</td>
+<td><code>wsl -l -v</code> in PowerShell</td>
+<td>Ubuntu 24.04.2</td>
+</tr>
+<tr>
+<td><code>rustup</code> in WSL</td>
+<td><code>rustup --version</code></td>
+<td>Installed. If not, see <a href="https://rustup.rs">rustup.rs</a></td>
+</tr>
+<tr>
+<td>A C compiler in WSL</td>
+<td><code>gcc --version</code></td>
+<td>Installed. If not, run <code>sudo apt install build-essential</code></td>
+</tr>
+<tr>
+<td>9 GiB of memory in WSL (upstream figure)</td>
+<td><code>free -g</code></td>
+<td>15 GB in total. The highest use that we saw was 6.6 GB</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td><code>df -h ~</code></td>
+<td>The build folder uses 603 MB. The clone and the toolchain need more</td>
+</tr>
+</tbody>
+</table>
+<h2 id="steps">Steps</h2>
+<p>Run all commands in the Ubuntu terminal.</p>
+<h3 id="step-1">Step 1</h3>
+<p>Clone the repository into the Linux file system.</p>
+<pre><code class="language-bash">cd ~
+git clone https://github.com/anthropics/rattle.git
+</code></pre>
+<h3 id="step-2">Step 2</h3>
+<p>Build AnTT. <code>rustup</code> downloads the pinned Rust version first.</p>
+<pre><code class="language-bash">cd ~/rattle/antt
+cargo build --release -p antt -p antt-core
+</code></pre>
+<p>Expected last line. Our build took 18 minutes 55 seconds on a laptop CPU with 12 threads:</p>
+<pre><code class="language-text">Finished `release` profile [optimized] target(s) in 18m 55s
+</code></pre>
+<h3 id="step-3">Step 3</h3>
+<p>Make a project folder.</p>
+<pre><code class="language-bash">mkdir -p ~/rattle-scratch/bag
+cd ~/rattle-scratch/bag
+echo &quot;{\&quot;name\&quot;: \&quot;bag\&quot;, \&quot;src\&quot;: \&quot;.\&quot;, \&quot;mounts\&quot;: {\&quot;std\&quot;: \&quot;$HOME/rattle/antt/lib\&quot;}}&quot; &gt; antt-project.json
+</code></pre>
+<h3 id="step-4">Step 4</h3>
+<p>Write the theorem file. This text is the example from the AnTT README.</p>
+<pre><code class="language-bash">cat &gt; Lib.antt &lt;&lt;'EOF'
+from std.Nat use add_left_comm, zero, ℕ, ◌+◌
+from std.Path use refl, ◌≡◌
+
+infixr 5 ◌∷◌
+data Bag : Type 0 where
+  [] : Bag
+  ◌∷◌ : ℕ → Bag → Bag
+  swap : (x y : ℕ) (xs : Bag) → x ∷ y ∷ xs ≡ y ∷ x ∷ xs
+
+sum : Bag → ℕ
+sum [] = zero
+sum (x ∷ xs) = x + sum xs
+sum (swap x y xs i) = add_left_comm x y (sum xs) i
+
+total : sum (7 ∷ 8 ∷ 9 ∷ []) ≡ 24
+unfolding sum
+total = refl
+EOF
+</code></pre>
+<h3 id="step-5">Step 5</h3>
+<p>Check the file.</p>
+<pre><code class="language-bash">~/rattle/antt/target/release/antt check Lib.antt
+echo &quot;exit $?&quot;
+</code></pre>
+<p>Expected output. Our first check took 0.4 seconds:</p>
+<pre><code class="language-text">Lib.antt: 3 declaration(s) admitted, 0 rejected, 0 with holes; nothing from the cache (7 imported module(s) elaborated)
+exit 0
+</code></pre>
+<h3 id="step-6">Step 6</h3>
+<p>Change the theorem to a false statement.</p>
+<pre><code class="language-bash">sed -i 's/≡ 24/≡ 25/' Lib.antt
+</code></pre>
+<h3 id="step-7">Step 7</h3>
+<p>Check the file again.</p>
+<pre><code class="language-bash">~/rattle/antt/target/release/antt check Lib.antt
+echo &quot;exit $?&quot;
+</code></pre>
+<p>AnTT refuses the theorem. The important lines are:</p>
+<pre><code class="language-text">TypeMismatch: in `total`: expected type `sum (7 ∷ 8 ∷ 9 ∷ []) ≡ 25`, but this has type `sum (7 ∷ 8 ∷ 9 ∷ []) ≡ sum (7 ∷ 8 ∷ 9 ∷ [])`
+  computed as far as they go, the two types are `Path ℕ 24 25` (expected) and `Path ℕ 24 24` (found)
+exit 1
+</code></pre>
+<h2 id="what-happened">What happened</h2>
+<p><code>Bag</code> is a collection that has no order. The <code>swap</code> constructor makes two orders of the same numbers equal. The third line of <code>sum</code> proves that the sum does not depend on the order. <code>total</code> is a theorem, and <code>refl</code> is its proof: both sides compute to the same number.</p>
+<p>AnTT accepted 24 and refused 25. A Rattle build uses the same checker for each contract.</p>
+<blockquote>
+<p><strong>Note:</strong> A second check of the same file uses the cache. The output then says "ON TRUST". For a result that matters, add <code>--no-cache</code>.</p>
+</blockquote>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li>Read <a href="../concepts/antt.html">AnTT</a> for the commands and tactics.</li>
+<li>Read <a href="../concepts/rattle-language.html">the Rattle language</a> for contracts on real code.</li>
+<li>Choose a project from <a href="../guides/showcase-projects.html">the project guide</a>.</li>
+</ul>
+<footer>Generated from <code>getting-started/quickstart.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>
