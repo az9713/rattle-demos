@@ -1,0 +1,20 @@
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+
+unfoldable pub insert : ℕ → List ℕ → List ℕ
+insert x [] = [ x ]
+insert x (y ∷ ys) = cond (leb x y) (x ∷ y ∷ ys) (y ∷ insert x ys)
+
+unfoldable pub sort : List ℕ → List ℕ
+sort [] = []
+sort (x ∷ xs) = insert x (sort xs)
+
+pub data Sorted : List ℕ → Type 0 where
+  none : Sorted []
+  one : (x : ℕ) → Sorted [ x ]
+  more : (x y : ℕ) (ys : List ℕ) → x ≤ y → Sorted (y ∷ ys) → Sorted (x ∷ y ∷ ys)
+
+-- THEOREM
+(xs : List ℕ) → Sorted (sort xs)

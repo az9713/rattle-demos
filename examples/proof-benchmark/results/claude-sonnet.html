@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="dark"><title>Proof benchmark: claude:sonnet</title><style>
+body{background:#0f172a;color:#e2e8f0;font:17px/1.6 system-ui;max-width:56rem;margin:auto;padding:2rem 1rem}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #334155}
+pre{background:#1e293b;padding:1rem;overflow:auto;font-size:.85rem;border-radius:6px}code{color:#fdba74}summary{cursor:pointer;color:#2dd4bf}
+</style><h1>5 of 5 theorems proved</h1>
+<p>Model: claude:sonnet. Date: 2026-12-19. Limit: 5 attempts for each theorem. AnTT checked each proof. The model got the AnTT skill text and the last refusal, and it had no tools.</p>
+<div class=wide><table><tr><th>Theorem<th>Proved<th>Attempts<th>Input tokens<th>Output tokens<th>Model time<th>Check time</tr><tr><th scope=row>1-double<td>Yes<td>1<td>10,402<td>757<td>10 s<td>0.1 s<tr><th scope=row>2-reverse-twice<td>Yes<td>1<td>10,431<td>1,849<td>16 s<td>0.2 s<tr><th scope=row>3-fast-reverse<td>Yes<td>1<td>10,493<td>1,822<td>17 s<td>0.3 s<tr><th scope=row>4-run-length<td>Yes<td>1<td>10,717<td>3,494<td>26 s<td>0.3 s<tr><th scope=row>5-insertion-sort<td>Yes<td>1<td>22,748<td>2,143<td>66 s<td>0.2 s</table></div><section><h2>1-double: Accepted</h2><p><code>(n : ℕ) → double n ≡ n + n</code></p><p></p><details><summary>Attempt 1: accepted</summary><pre>from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from bench.Defs use double
+from std.Path use ◌≡◌
+
+pub solution : (n : ℕ) → double n ≡ n + n
+unfolding double
+solution zero = omega
+solution (suc n) = omega (solution n)
+</pre></details></section><section><h2>2-reverse-twice: Accepted</h2><p><code>(xs : List ℕ) → rev (rev xs) ≡ xs</code></p><p></p><details><summary>Attempt 1: accepted</summary><pre>from Prim.Native.Nat use ℕ
+from bench.Defs use rev
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+rev_snoc : (xs : List ℕ) (x : ℕ) → rev (xs ++ [ x ]) ≡ x ∷ rev xs
+unfolding rev
+rev_snoc [] x = refl
+rev_snoc (y ∷ xs) x = ap (λ l. l ++ [ y ]) (rev_snoc xs x)
+
+pub solution : (xs : List ℕ) → rev (rev xs) ≡ xs
+unfolding rev
+solution [] = refl
+solution (x ∷ xs) = rev_snoc (rev xs) x ∙ ap (λ l. x ∷ l) (solution xs)
+</pre></details></section><section><h2>3-fast-reverse: Accepted</h2><p><code>(xs : List ℕ) → onto xs [] ≡ rev xs</code></p><p></p><details><summary>Attempt 1: accepted</summary><pre>from Prim.Native.Nat use ℕ
+from bench.Defs use onto, rev
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+append_assoc_nat : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)
+append_assoc_nat [] b c = refl
+append_assoc_nat (x ∷ a) b c = ap (λ l. x ∷ l) (append_assoc_nat a b c)
+
+append_nil_nat : (a : List ℕ) → a ++ [] ≡ a
+append_nil_nat [] = refl
+append_nil_nat (x ∷ a) = ap (λ l. x ∷ l) (append_nil_nat a)
+
+onto_rev : (xs done : List ℕ) → onto xs done ≡ rev xs ++ done
+unfolding onto rev
+onto_rev [] done = refl
+onto_rev (x ∷ xs) done = onto_rev xs (x ∷ done) ∙ sym (append_assoc_nat (rev xs) [ x ] done)
+
+pub solution : (xs : List ℕ) → onto xs [] ≡ rev xs
+solution xs = onto_rev xs [] ∙ append_nil_nat (rev xs)
+</pre></details></section><section><h2>4-run-length: Accepted</h2><p><code>(xs : List ℕ) → decode (encode xs) ≡ xs</code></p><p></p><details><summary>Attempt 1: accepted</summary><pre>from Prim.Native.Nat use suc, zero, ℕ
+from bench.Defs use Run, run, copies, decode, encode, push
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+push_step : (x y n : ℕ) (rs : List Run) (b : Bool) → eqb x y ≡ b → decode (cond b (run y (suc n) ∷ rs) (run x 0 ∷ run y n ∷ rs)) ≡ x ∷ decode (run y n ∷ rs)
+unfolding cond decode copies
+push_step x y n rs false e = refl
+push_step x y n rs true e = let p : x ≡ y = grind e in ap (λ z. z ∷ (copies y (suc n) ++ decode rs)) (sym p)
+
+push_decode : (x : ℕ) (rs : List Run) → decode (push x rs) ≡ x ∷ decode rs
+unfolding push decode copies
+push_decode x [] = refl
+push_decode x (run y n ∷ rs) = push_step x y n rs (eqb x y) refl
+
+pub solution : (xs : List ℕ) → decode (encode xs) ≡ xs
+unfolding encode decode
+solution [] = refl
+solution (x ∷ xs) = push_decode x (encode xs) ∙ ap (λ l. x ∷ l) (solution xs)
+</pre></details></section><section><h2>5-insertion-sort: Accepted</h2><p><code>(xs : List ℕ) → Sorted (sort xs)</code></p><p></p><details><summary>Attempt 1: accepted</summary><pre>from Prim.Native.Nat use ℕ, ◌≤◌
+from bench.Defs use Sorted, insert, more, none, one, sort
+from native.Bool use leb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+insert_one : (z x : ℕ) (b : Bool) → leb z x ≡ b → Sorted (cond b (z ∷ x ∷ []) (x ∷ z ∷ []))
+unfolding cond
+insert_one z x true e = more z x [] grind (one x)
+insert_one z x false e = more x z [] grind (one z)
+
+insert_more : (z x y : ℕ) (ys : List ℕ) (b c : Bool) → leb z x ≡ b → leb z y ≡ c → x ≤ y → Sorted (y ∷ ys) → Sorted (cond c (z ∷ y ∷ ys) (y ∷ insert z ys)) → Sorted (cond b (z ∷ x ∷ y ∷ ys) (x ∷ cond c (z ∷ y ∷ ys) (y ∷ insert z ys)))
+unfolding cond
+insert_more z x y ys true c e f h s ih = more z x (y ∷ ys) grind (more x y ys h s)
+insert_more z x y ys false true e f h s ih = more x z (y ∷ ys) grind (more z y ys grind s)
+insert_more z x y ys false false e f h s ih = more x y (insert z ys) h ih
+
+insert_sorted : (z : ℕ) {l : List ℕ} → Sorted l → Sorted (insert z l)
+unfolding insert
+insert_sorted z none = one z
+insert_sorted z (one x) = insert_one z x (leb z x) refl
+insert_sorted z (more x y ys h s) = insert_more z x y ys (leb z x) (leb z y) refl refl h s (insert_sorted z s)
+
+pub solution : (xs : List ℕ) → Sorted (sort xs)
+unfolding sort
+solution [] = none
+solution (x ∷ xs) = insert_sorted x {l = sort xs} (solution xs)
+</pre></details></section></html>

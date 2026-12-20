@@ -1,0 +1,14 @@
+from Prim.Native.Nat use ℕ
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+unfoldable pub rev : List ℕ → List ℕ
+rev [] = []
+rev (x ∷ xs) = rev xs ++ [ x ]
+
+unfoldable pub onto : List ℕ → List ℕ → List ℕ
+onto [] done = done
+onto (x ∷ xs) done = onto xs (x ∷ done)
+
+-- THEOREM
+(xs : List ℕ) → onto xs [] ≡ rev xs

@@ -210,6 +210,7 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <li>A dark-mode HTML report: success rate, number of attempts, tokens, and time for each theorem.</li>
 </ol>
 <p><strong>What it measures.</strong> It tests the claim that agents change the cost of proofs. It also needs the rule from the Rattle skill: never get a pass by weakening a contract. Step 4 enforces that rule with code.</p>
+<p><strong>Status.</strong> A trial with 5 theorems ran on the laptop on 2026-12-19. Claude Sonnet proved all 5, each in 1 attempt, so the set needs harder theorems. The model got the skill text in its prompt and had no tools. See <a href="https://github.com/az9713/rattle-demos/tree/main/examples/proof-benchmark"><code>examples/proof-benchmark</code></a>.</p>
 <p><strong>Variation.</strong> Run the benchmark with the <code>antt</code> skill and without it. The difference measures the value of the skill.</p>
 <h3 id="p3-a-verified-compiler-in-lean">P3: A verified compiler in Lean</h3>
 <p><strong>What it shows.</strong> The theorem covers the machine code that runs, not only the source.</p>

@@ -1,0 +1,28 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from native.Bool use eqb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+-- A run (x, n) stands for n + 1 copies of x.
+pub data Run : Type 0 where
+  run : ℕ → ℕ → Run
+
+unfoldable pub copies : ℕ → ℕ → List ℕ
+copies x zero = []
+copies x (suc n) = x ∷ copies x n
+
+unfoldable pub decode : List Run → List ℕ
+decode [] = []
+decode (run x n ∷ rs) = copies x (suc n) ++ decode rs
+
+unfoldable pub push : ℕ → List Run → List Run
+push x [] = [ run x 0 ]
+push x (run y n ∷ rs) = cond (eqb x y) (run y (suc n) ∷ rs) (run x 0 ∷ run y n ∷ rs)
+
+unfoldable pub encode : List ℕ → List Run
+encode [] = []
+encode (x ∷ xs) = push x (encode xs)
+
+-- THEOREM
+(xs : List ℕ) → decode (encode xs) ≡ xs

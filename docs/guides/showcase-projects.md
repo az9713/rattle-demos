@@ -81,6 +81,8 @@ These projects run in WSL Ubuntu. Complete the [quickstart](../getting-started/q
 
 **What it measures.** It tests the claim that agents change the cost of proofs. It also needs the rule from the Rattle skill: never get a pass by weakening a contract. Step 4 enforces that rule with code.
 
+**Status.** A trial with 5 theorems ran on the laptop on 2026-12-19. Claude Sonnet proved all 5, each in 1 attempt, so the set needs harder theorems. The model got the skill text in its prompt and had no tools. See [`examples/proof-benchmark`](https://github.com/az9713/rattle-demos/tree/main/examples/proof-benchmark).
+
 **Variation.** Run the benchmark with the `antt` skill and without it. The difference measures the value of the skill.
 
 ### P3: A verified compiler in Lean

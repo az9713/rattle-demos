@@ -1,0 +1,9 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from std.Path use ◌≡◌
+
+unfoldable pub double : ℕ → ℕ
+double zero = 0
+double (suc n) = suc (suc (double n))
+
+-- THEOREM
+(n : ℕ) → double n ≡ n + n

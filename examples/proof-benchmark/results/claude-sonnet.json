@@ -1,0 +1,77 @@
+[
+ {
+  "task": "1-double",
+  "statement": "(n : ℕ) → double n ≡ n + n",
+  "accepted": true,
+  "attempts": [
+   {
+    "proof": "from Prim.Native.Nat use suc, zero, ℕ, ◌+◌\nfrom bench.Defs use double\nfrom std.Path use ◌≡◌\n\npub solution : (n : ℕ) → double n ≡ n + n\nunfolding double\nsolution zero = omega\nsolution (suc n) = omega (solution n)\n",
+    "message": ""
+   }
+  ],
+  "input": 10402,
+  "output": 757,
+  "model_seconds": 9.888124704360962,
+  "check_seconds": 0.12994384765625
+ },
+ {
+  "task": "2-reverse-twice",
+  "statement": "(xs : List ℕ) → rev (rev xs) ≡ xs",
+  "accepted": true,
+  "attempts": [
+   {
+    "proof": "from Prim.Native.Nat use ℕ\nfrom bench.Defs use rev\nfrom std.List use List, [], ◌++◌, ◌∷◌\nfrom std.Path use ap, refl, ◌∙◌, ◌≡◌\n\nrev_snoc : (xs : List ℕ) (x : ℕ) → rev (xs ++ [ x ]) ≡ x ∷ rev xs\nunfolding rev\nrev_snoc [] x = refl\nrev_snoc (y ∷ xs) x = ap (λ l. l ++ [ y ]) (rev_snoc xs x)\n\npub solution : (xs : List ℕ) → rev (rev xs) ≡ xs\nunfolding rev\nsolution [] = refl\nsolution (x ∷ xs) = rev_snoc (rev xs) x ∙ ap (λ l. x ∷ l) (solution xs)\n",
+    "message": ""
+   }
+  ],
+  "input": 10431,
+  "output": 1849,
+  "model_seconds": 16.153756618499756,
+  "check_seconds": 0.1931750774383545
+ },
+ {
+  "task": "3-fast-reverse",
+  "statement": "(xs : List ℕ) → onto xs [] ≡ rev xs",
+  "accepted": true,
+  "attempts": [
+   {
+    "proof": "from Prim.Native.Nat use ℕ\nfrom bench.Defs use onto, rev\nfrom std.List use List, [], ◌∷◌, ◌++◌\nfrom std.Path use ap, refl, sym, ◌∙◌, ◌≡◌\n\nappend_assoc_nat : (a b c : List ℕ) → (a ++ b) ++ c ≡ a ++ (b ++ c)\nappend_assoc_nat [] b c = refl\nappend_assoc_nat (x ∷ a) b c = ap (λ l. x ∷ l) (append_assoc_nat a b c)\n\nappend_nil_nat : (a : List ℕ) → a ++ [] ≡ a\nappend_nil_nat [] = refl\nappend_nil_nat (x ∷ a) = ap (λ l. x ∷ l) (append_nil_nat a)\n\nonto_rev : (xs done : List ℕ) → onto xs done ≡ rev xs ++ done\nunfolding onto rev\nonto_rev [] done = refl\nonto_rev (x ∷ xs) done = onto_rev xs (x ∷ done) ∙ sym (append_assoc_nat (rev xs) [ x ] done)\n\npub solution : (xs : List ℕ) → onto xs [] ≡ rev xs\nsolution xs = onto_rev xs [] ∙ append_nil_nat (rev xs)\n",
+    "message": ""
+   }
+  ],
+  "input": 10493,
+  "output": 1822,
+  "model_seconds": 16.772324323654175,
+  "check_seconds": 0.25783371925354004
+ },
+ {
+  "task": "4-run-length",
+  "statement": "(xs : List ℕ) → decode (encode xs) ≡ xs",
+  "accepted": true,
+  "attempts": [
+   {
+    "proof": "from Prim.Native.Nat use suc, zero, ℕ\nfrom bench.Defs use Run, run, copies, decode, encode, push\nfrom native.Bool use eqb\nfrom std.Bool use Bool, cond, false, true\nfrom std.List use List, [], ◌++◌, ◌∷◌\nfrom std.Path use ap, refl, sym, ◌∙◌, ◌≡◌\n\npush_step : (x y n : ℕ) (rs : List Run) (b : Bool) → eqb x y ≡ b → decode (cond b (run y (suc n) ∷ rs) (run x 0 ∷ run y n ∷ rs)) ≡ x ∷ decode (run y n ∷ rs)\nunfolding cond decode copies\npush_step x y n rs false e = refl\npush_step x y n rs true e = let p : x ≡ y = grind e in ap (λ z. z ∷ (copies y (suc n) ++ decode rs)) (sym p)\n\npush_decode : (x : ℕ) (rs : List Run) → decode (push x rs) ≡ x ∷ decode rs\nunfolding push decode copies\npush_decode x [] = refl\npush_decode x (run y n ∷ rs) = push_step x y n rs (eqb x y) refl\n\npub solution : (xs : List ℕ) → decode (encode xs) ≡ xs\nunfolding encode decode\nsolution [] = refl\nsolution (x ∷ xs) = push_decode x (encode xs) ∙ ap (λ l. x ∷ l) (solution xs)\n",
+    "message": ""
+   }
+  ],
+  "input": 10717,
+  "output": 3494,
+  "model_seconds": 26.195436239242554,
+  "check_seconds": 0.28867316246032715
+ },
+ {
+  "task": "5-insertion-sort",
+  "statement": "(xs : List ℕ) → Sorted (sort xs)",
+  "accepted": true,
+  "attempts": [
+   {
+    "proof": "from Prim.Native.Nat use ℕ, ◌≤◌\nfrom bench.Defs use Sorted, insert, more, none, one, sort\nfrom native.Bool use leb\nfrom std.Bool use Bool, cond, false, true\nfrom std.List use List, [], ◌∷◌\nfrom std.Path use refl, ◌≡◌\n\ninsert_one : (z x : ℕ) (b : Bool) → leb z x ≡ b → Sorted (cond b (z ∷ x ∷ []) (x ∷ z ∷ []))\nunfolding cond\ninsert_one z x true e = more z x [] grind (one x)\ninsert_one z x false e = more x z [] grind (one z)\n\ninsert_more : (z x y : ℕ) (ys : List ℕ) (b c : Bool) → leb z x ≡ b → leb z y ≡ c → x ≤ y → Sorted (y ∷ ys) → Sorted (cond c (z ∷ y ∷ ys) (y ∷ insert z ys)) → Sorted (cond b (z ∷ x ∷ y ∷ ys) (x ∷ cond c (z ∷ y ∷ ys) (y ∷ insert z ys)))\nunfolding cond\ninsert_more z x y ys true c e f h s ih = more z x (y ∷ ys) grind (more x y ys h s)\ninsert_more z x y ys false true e f h s ih = more x z (y ∷ ys) grind (more z y ys grind s)\ninsert_more z x y ys false false e f h s ih = more x y (insert z ys) h ih\n\ninsert_sorted : (z : ℕ) {l : List ℕ} → Sorted l → Sorted (insert z l)\nunfolding insert\ninsert_sorted z none = one z\ninsert_sorted z (one x) = insert_one z x (leb z x) refl\ninsert_sorted z (more x y ys h s) = insert_more z x y ys (leb z x) (leb z y) refl refl h s (insert_sorted z s)\n\npub solution : (xs : List ℕ) → Sorted (sort xs)\nunfolding sort\nsolution [] = none\nsolution (x ∷ xs) = insert_sorted x {l = sort xs} (solution xs)\n",
+    "message": ""
+   }
+  ],
+  "input": 22748,
+  "output": 2143,
+  "model_seconds": 65.74332404136658,
+  "check_seconds": 0.18524909019470215
+ }
+]
