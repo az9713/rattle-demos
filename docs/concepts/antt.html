@@ -73,7 +73,7 @@ footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
 <li>Equality, <code>x ≡ y</code>, is a path from <code>x</code> to <code>y</code>.</li>
 <li>A data type can have path constructors. They make two values equal.</li>
 </ul>
-<p>The <code>Bag</code> example shows the third point. <code>swap</code> makes two orders of the same numbers equal. A function from <code>Bag</code> must then respect <code>swap</code>. You cannot write a function that depends on the order, because AnTT refuses it. The full file is <a href="../../examples/bag/Lib.antt"><code>examples/bag/Lib.antt</code></a>.</p>
+<p>The <code>Bag</code> example shows the third point. <code>swap</code> makes two orders of the same numbers equal. A function from <code>Bag</code> must then respect <code>swap</code>. You cannot write a function that depends on the order, because AnTT refuses it. <a href="../getting-started/quickstart.html">The quickstart</a> has the full file.</p>
 <pre><code class="language-antt">data Bag : Type 0 where
   [] : Bag
   ◌∷◌ : ℕ → Bag → Bag

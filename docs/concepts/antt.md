@@ -22,7 +22,7 @@ AnTT implements Cartesian cubical type theory. The practical points are:
 - Equality, `x ≡ y`, is a path from `x` to `y`.
 - A data type can have path constructors. They make two values equal.
 
-The `Bag` example shows the third point. `swap` makes two orders of the same numbers equal. A function from `Bag` must then respect `swap`. You cannot write a function that depends on the order, because AnTT refuses it. The full file is [`examples/bag/Lib.antt`](../../examples/bag/Lib.antt).
+The `Bag` example shows the third point. `swap` makes two orders of the same numbers equal. A function from `Bag` must then respect `swap`. You cannot write a function that depends on the order, because AnTT refuses it. [The quickstart](../getting-started/quickstart.md) has the full file.
 
 ```antt
 data Bag : Type 0 where
