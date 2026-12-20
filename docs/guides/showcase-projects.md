@@ -43,7 +43,7 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 | P9 | Verified ray tracer gallery | RunPod CPU | Yes | Medium |
 | P10 | Check Mathlib and the GRH proof | RunPod CPU | No | Small |
 | P11 | Open models against Claude | RunPod GPU | No | Large |
-| P12 | Linux or Doom on the processor model | Boot mode: laptop, not tested. User mode: a machine with Linux 6.7 or later | No | Small |
+| P12 | Linux or Doom on the processor model | Boot mode: laptop, Linux done. User mode: a machine with Linux 6.7 or later | No | Small |
 
 ## Laptop projects
 
@@ -206,7 +206,27 @@ The proof in this project is about the code that runs. The proof in P1 is about 
 | Doom, 70 frames | `x86-examples/doom/run.sh` | 15 minutes | User mode: Linux 6.7 or later, Landlock, 9 GiB of address space |
 | Python and NumPy | `x86-examples/python/run.sh` | 17 minutes | User mode, as above |
 
-**Status.** We did not run these scripts. Try the Linux demo in WSL first, because boot mode does not use the host shim that needs Linux 6.7. A Pod is a container and uses the kernel of its host. Thus check `uname -r` and Landlock on a Pod before you start Doom.
+**Status: the Linux demo is done.** On 2026-12-20, `x86-examples/linux/run.sh` booted Linux 7.0.0 on four processors of the model. It ran in WSL 2 on the laptop, with host kernel 6.6.87.2. The script exited with status 0 and printed "The output is as expected." We did not run the Doom and Python demos.
+
+| Measurement, one run | Laptop (WSL 2) | Upstream (Sapphire Rapids server) |
+|---|---|---|
+| Boot to the first shell prompt | 3 minutes 7 seconds | 5 minutes |
+| Full `run.sh` after the builds | 5 minutes 54 seconds | 9 minutes |
+| Instructions on the model | 52,332,673 | 52 million |
+| Peak memory | 836 MiB | Not given |
+| Build of `x86-run`, 8 Lean threads | 48 seconds | "A few minutes" |
+| Download and build of the Linux kernel, 4 CPUs | 2 minutes 3 seconds | About 1 minute, build only |
+
+The two builds ran at the same time, on different CPUs. The boot ran alone after them. The example uses 1.9 GB of disk space for its work folder and 261 MB for the downloads.
+
+To run it again in Ubuntu 24.04:
+
+1. Install the packages: `sudo apt install flex bison zstd libelf-dev`.
+2. Put Lean 4.33.1 on `PATH`.
+3. Go to `x86-model/x86-examples/linux` in the Rattle source.
+4. Run `./run.sh`. For an interactive shell, run `./run.sh shell`.
+
+**Before you start Doom.** Boot mode does not use the host shim that needs Linux 6.7, but Doom and Python do. A Pod is a container and uses the kernel of its host. Thus check `uname -r` and Landlock on a Pod first.
 
 **Warning about the claim.** A run shows that the model can run the program. It does not show that the program is correct.
 
@@ -216,6 +236,7 @@ The proof in this project is about the code that runs. The proof in P1 is about 
 |---|---|
 | Laptop memory, CPU flags, and WSL kernel | Measured on the laptop on 2026-12-19 |
 | P1 and P3 run on the laptop | Measured on 2026-12-19 |
+| P12 boots Linux on the laptop | Measured on 2026-12-20, one run. Doom and Python were not run |
 | AnTT runs on the laptop | Measured. See the [quickstart](../getting-started/quickstart.md) |
 | Memory, time, and disk for the other builds | Upstream documents. Not run here |
 | RunPod prices | RunPod catalog on 2026-12-19. No Pod was created |

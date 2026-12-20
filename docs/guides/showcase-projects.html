@@ -178,7 +178,7 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <tr>
 <td>P12</td>
 <td>Linux or Doom on the processor model</td>
-<td>Boot mode: laptop, not tested. User mode: a machine with Linux 6.7 or later</td>
+<td>Boot mode: laptop, Linux done. User mode: a machine with Linux 6.7 or later</td>
 <td>No</td>
 <td>Small</td>
 </tr>
@@ -336,7 +336,57 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 </tr>
 </tbody>
 </table>
-<p><strong>Status.</strong> We did not run these scripts. Try the Linux demo in WSL first, because boot mode does not use the host shim that needs Linux 6.7. A Pod is a container and uses the kernel of its host. Thus check <code>uname -r</code> and Landlock on a Pod before you start Doom.</p>
+<p><strong>Status: the Linux demo is done.</strong> On 2026-12-20, <code>x86-examples/linux/run.sh</code> booted Linux 7.0.0 on four processors of the model. It ran in WSL 2 on the laptop, with host kernel 6.6.87.2. The script exited with status 0 and printed "The output is as expected." We did not run the Doom and Python demos.</p>
+<table>
+<thead>
+<tr>
+<th>Measurement, one run</th>
+<th>Laptop (WSL 2)</th>
+<th>Upstream (Sapphire Rapids server)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boot to the first shell prompt</td>
+<td>3 minutes 7 seconds</td>
+<td>5 minutes</td>
+</tr>
+<tr>
+<td>Full <code>run.sh</code> after the builds</td>
+<td>5 minutes 54 seconds</td>
+<td>9 minutes</td>
+</tr>
+<tr>
+<td>Instructions on the model</td>
+<td>52,332,673</td>
+<td>52 million</td>
+</tr>
+<tr>
+<td>Peak memory</td>
+<td>836 MiB</td>
+<td>Not given</td>
+</tr>
+<tr>
+<td>Build of <code>x86-run</code>, 8 Lean threads</td>
+<td>48 seconds</td>
+<td>"A few minutes"</td>
+</tr>
+<tr>
+<td>Download and build of the Linux kernel, 4 CPUs</td>
+<td>2 minutes 3 seconds</td>
+<td>About 1 minute, build only</td>
+</tr>
+</tbody>
+</table>
+<p>The two builds ran at the same time, on different CPUs. The boot ran alone after them. The example uses 1.9 GB of disk space for its work folder and 261 MB for the downloads.</p>
+<p>To run it again in Ubuntu 24.04:</p>
+<ol>
+<li>Install the packages: <code>sudo apt install flex bison zstd libelf-dev</code>.</li>
+<li>Put Lean 4.33.1 on <code>PATH</code>.</li>
+<li>Go to <code>x86-model/x86-examples/linux</code> in the Rattle source.</li>
+<li>Run <code>./run.sh</code>. For an interactive shell, run <code>./run.sh shell</code>.</li>
+</ol>
+<p><strong>Before you start Doom.</strong> Boot mode does not use the host shim that needs Linux 6.7, but Doom and Python do. A Pod is a container and uses the kernel of its host. Thus check <code>uname -r</code> and Landlock on a Pod first.</p>
 <p><strong>Warning about the claim.</strong> A run shows that the model can run the program. It does not show that the program is correct.</p>
 <h2 id="evidence-for-this-page">Evidence for this page</h2>
 <table>
@@ -354,6 +404,10 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <tr>
 <td>P1 and P3 run on the laptop</td>
 <td>Measured on 2026-12-19</td>
+</tr>
+<tr>
+<td>P12 boots Linux on the laptop</td>
+<td>Measured on 2026-12-20, one run. Doom and Python were not run</td>
 </tr>
 <tr>
 <td>AnTT runs on the laptop</td>
