@@ -121,6 +121,8 @@ These projects run in WSL Ubuntu. Complete the [quickstart](../getting-started/q
 
 **Expected difficulty.** AnTT was published on 2026-12-17, so an older model has seen no AnTT text. Put `skills/antt/SKILL.md` in the prompt. A low success rate is a possible and useful result.
 
+**Status.** Run on a Colab T4 GPU on 2026-12-20. `gpt-oss:20b` proved 1 of 5 theorems, with up to 5 attempts for each. Claude Sonnet proved all 5 in P2. AnTT refused 22 of the 23 proofs, and 13 of these had a syntax error first. The AnTT build took 35 minutes on 2 CPUs. We did not make the plot. See [`examples/proof-benchmark`](https://github.com/az9713/rattle-demos/tree/main/examples/proof-benchmark).
+
 ## RunPod projects
 
 Catalog prices on 2026-12-19, for a CPU Pod:

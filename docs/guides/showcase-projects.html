@@ -234,6 +234,7 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <p><strong>What it shows.</strong> A weak model with a strict checker can still give correct results, because the checker refuses every wrong proof.</p>
 <p><strong>What you build.</strong> Use the theorems from P2. Run an open code model on the Colab GPU. Give it the AnTT error after each failure, and let it try again. Plot the success rate against the number of attempts.</p>
 <p><strong>Expected difficulty.</strong> AnTT was published on 2026-12-17, so an older model has seen no AnTT text. Put <code>skills/antt/SKILL.md</code> in the prompt. A low success rate is a possible and useful result.</p>
+<p><strong>Status.</strong> Run on a Colab T4 GPU on 2026-12-20. <code>gpt-oss:20b</code> proved 1 of 5 theorems, with up to 5 attempts for each. Claude Sonnet proved all 5 in P2. AnTT refused 22 of the 23 proofs, and 13 of these had a syntax error first. The AnTT build took 35 minutes on 2 CPUs. We did not make the plot. See <a href="https://github.com/az9713/rattle-demos/tree/main/examples/proof-benchmark"><code>examples/proof-benchmark</code></a>.</p>
 <h2 id="runpod-projects">RunPod projects</h2>
 <p>Catalog prices on 2026-12-19, for a CPU Pod:</p>
 <table>

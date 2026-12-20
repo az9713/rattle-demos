@@ -1,0 +1,469 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="dark"><title>Proof benchmark: http:gpt-oss:20b</title><style>
+body{background:#0f172a;color:#e2e8f0;font:17px/1.6 system-ui;max-width:56rem;margin:auto;padding:2rem 1rem}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #334155}
+pre{background:#1e293b;padding:1rem;overflow:auto;font-size:.85rem;border-radius:6px}code{color:#fdba74}summary{cursor:pointer;color:#2dd4bf}
+</style><h1>1 of 5 theorems proved</h1>
+<p>Model: http:gpt-oss:20b. Date: 2026-12-20. Limit: 5 attempts for each theorem. AnTT checked each proof. The model got the AnTT skill text and the last refusal, and it had no tools.</p>
+<div class=wide><table><tr><th>Theorem<th>Proved<th>Attempts<th>Input tokens<th>Output tokens<th>Model time<th>Check time</tr><tr><th scope=row>1-double<td>Yes<td>3<td>17,318<td>12,147<td>563 s<td>1.1 s<tr><th scope=row>2-reverse-twice<td>No<td>5<td>27,920<td>17,233<td>464 s<td>0.7 s<tr><th scope=row>3-fast-reverse<td>No<td>5<td>28,262<td>45,331<td>1238 s<td>0.9 s<tr><th scope=row>4-run-length<td>No<td>5<td>28,996<td>38,706<td>1054 s<td>1.0 s<tr><th scope=row>5-insertion-sort<td>No<td>5<td>29,801<td>39,158<td>1063 s<td>1.0 s</table></div><section><h2>1-double: Accepted</h2><p><code>(n : ℕ) → double n ≡ n + n</code></p><p></p><details><summary>Attempt 1: refused</summary><pre>from bench.Defs use double
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from std.Path use ap, refl, ◌≡◌
+
+pub solution : (n : ℕ) → double n ≡ n + n
+solution zero = refl
+solution (suc n) = ap suc (ap suc (solution n))</pre><pre>src/Proof.antt:6:17: TypeMismatch: in `solution`: expected type `double 0 ≡ 0 + 0`, but this has type `double 0 ≡ double 0`
+  computed as far as they go, the two types are `Path ℕ (double 0) 0` (expected) and `Path ℕ (double 0) (double 0)` (found)
+  `double` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration&#x27;s signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+  `◌+◌` (of `Prim.Native.Nat`) does not unfold here: write `simp unary_clauses at h` to rewrite the type of a term `h`, or `simp unary_clauses t` to rewrite the goal for `t` to prove, with `from native.Numerals use unary_clauses`. A native operation computes only at literals. That set serves `a + suc n`. For `0 + n` and `suc a + n` put `zero-add` and `suc-add` of `native.Nat` beside it,
+    `simp (unary_clauses, zero-add, suc-add) t`, or rewrite by an equation that `omega` proves
+src/Proof.antt:5:5: note: a trial run of this declaration was refused too. (in `solution`)
+  That run had the line `unfolding double` under its signature.
+  antt tried what this refusal may wait on.
+  What that run&#x27;s refusal may wait on and no module but its own may unfold: `◌+◌` (`Prim.Native.Nat.◌+◌`).
+  What to do: write `simp unary_clauses at h` to rewrite the type of a term `h`, or `simp unary_clauses t` to rewrite the goal for `t` to prove, with `from native.Numerals use unary_clauses`.
+  A native operation computes only at literals.
+  That set serves `a + suc n`.
+  For `0 + n` and `suc a + n` put `zero-add` and `suc-add` of `native.Nat` beside it, `simp (unary_clauses, zero-add, suc-add) t`, or rewrite by an equation that `omega` proves.
+  That run&#x27;s refusal: computed as far as they go, the two types are `Path ℕ (suc (suc (double n))) (suc n + suc n)` (expected) and `Path ℕ (suc (suc (double n))) (suc (suc (n + n)))` (found)
+  expected type `double (suc n) ≡ suc n + suc n`, but this has type `suc (suc (double n)) ≡ suc (suc (n + n))`
+  `omega` may prove what is wanted
+  `omega h` also reads a term `h`
+  `double n` computes no further: `double` matches on `n`.
+src/Proof.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 1 of 2 imported module(s) whole (149 kernel item(s)), 1 module(s) in part (1 declaration group(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in none of the checks by which this session admitted an item, and the items admitted on trust had no check in it
+</pre></details><details><summary>Attempt 2: refused</summary><pre>from bench.Defs use double
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from std.Path use ◌≡◌, refl, sym, ∙
+from native.Nat use add_assoc, zero-add, suc-add
+
+pub solution : (n : ℕ) → double n ≡ n + n
+unfolding double
+solution zero = refl ∙ sym (zero-add zero)
+solution (suc n) = omega (solution n)
+</pre><pre>src/Proof.antt:3:35: Scope: module `std.Path` has no `∙` that can be named from here; if you mean a library&#x27;s `◌∙◌`, take the name off this line and add `from std.Path use ◌∙◌`
+src/Proof.antt:8:22: TypeMismatch: in `solution`: a dimension (`0`, `1` or an interval variable) is expected here
+  the call of `refl` is already a path here (a proof of an equation is one), and a path takes a dimension next: this argument may be one too many, or a dimension may be missing before it
+src/Proof.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes; 1 error outside any declaration; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 8 of 18 imported module(s) whole (1160 kernel item(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in the checks of 457 of the kernel item(s) this session admitted, and the items admitted on trust had no check in it; 1 module(s) taken from the cache import an extension&#x27;s module themselves: the runs that cached them, and those that cached what rests on them, checked with native code enabled
+</pre></details><details><summary>Attempt 3: accepted</summary><pre>from bench.Defs use double
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from std.Path use ◌≡◌, sym
+from native.Nat use add_assoc, zero-add
+
+pub solution : (n : ℕ) → double n ≡ n + n
+unfolding double
+solution zero = sym (zero-add zero)
+solution (suc n) = omega (solution n)</pre></details></section><section><h2>2-reverse-twice: Not proved</h2><p><code>(xs : List ℕ) → rev (rev xs) ≡ xs</code></p><p></p><details><summary>Attempt 1: refused</summary><pre>from bench.Defs use rev
+from std.List use List, [], ◌∷◌, ◌++◌, append_assoc
+from std.Path use ◌≡◌
+
+lemma rev_append_singleton : (l : List ℕ) (x : ℕ) → rev (l ++ [x]) ≡ rev [x] ++ rev l
+rev_append_singleton [] x = refl
+rev_append_singleton (y ∷ ys) x =
+  unfolding rev
+  rw (rev_append_singleton ys x, append_assoc) refl
+
+pub solution : (xs : List ℕ) → rev (rev xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) =
+  rw (rev_append_singleton (rev xs) x, solution xs) refl
+</pre><pre>src/Proof.antt:5:1: Parse: this is neither a signature `f : A` nor a definition `f … = e`: no `:` right after `lemma` or after one group of levels (`f {ℓ κ} : A`), and no `=` before `:` (note: a definition has no keyword: write its signature, `f : A`, and under it its clauses, `f x = e`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 2: refused</summary><pre>from bench.Defs use rev
+from std.List use List, [], ◌∷◌, ◌++◌, append_assoc
+from std.Path use ◌≡◌
+
+lemma rev_append_singleton : (l : List ℕ) → (x : ℕ) → rev (l ++ [x]) ≡ rev [x] ++ rev l
+rev_append_singleton [] x = refl
+rev_append_singleton (y ∷ ys) x =
+  unfolding rev
+  rw (rev_append_singleton ys x, append_assoc) refl
+
+pub solution : (xs : List ℕ) → rev (rev xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) =
+  rw (rev_append_singleton (rev xs) x, solution xs) refl
+</pre><pre>src/Proof.antt:5:1: Parse: this is neither a signature `f : A` nor a definition `f … = e`: no `:` right after `lemma` or after one group of levels (`f {ℓ κ} : A`), and no `=` before `:` (note: a definition has no keyword: write its signature, `f : A`, and under it its clauses, `f x = e`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 3: refused</summary><pre>from bench.Defs use rev
+from std.List use List, [], ◌∷◌, ◌++◌, append_assoc
+from std.Path use ◌≡◌
+
+lemma rev_append_singleton (l : List ℕ) (x : ℕ) :
+    rev (l ++ [x]) ≡ rev [x] ++ rev l
+rev_append_singleton [] x = refl
+rev_append_singleton (y ∷ ys) x =
+  unfolding rev
+  rw (rev_append_singleton ys x, append_assoc) refl
+
+pub solution : (xs : List ℕ) → rev (rev xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) =
+  rw (rev_append_singleton (rev xs) x, solution xs) refl
+</pre><pre>src/Proof.antt:5:41: Parse: expected `×` after the Σ binder (a binder `(x : A)` in the middle of an expression needs `×`; a Π binder starts the expression and needs `→`), found `(` (note: a definition has no keyword: write its signature, `f : A`, and under it its clauses, `f x = e`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 4: refused</summary><pre>from bench.Defs use rev
+from std.List use List, [], ◌∷◌, ◌++◌, append_assoc
+from std.Path use ◌≡◌
+
+lemma rev_append_singleton : (l : List ℕ) (x : ℕ) →
+    rev (l ++ [x]) ≡ rev [x] ++ rev l
+rev_append_singleton [] x = refl
+rev_append_singleton (y ∷ ys) x =
+  unfolding rev
+  rw (rev_append_singleton ys x, append_assoc) refl
+
+pub solution : (xs : List ℕ) → rev (rev xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) =
+  rw (rev_append_singleton (rev xs) x, solution xs) refl
+</pre><pre>src/Proof.antt:5:1: Parse: this is neither a signature `f : A` nor a definition `f … = e`: no `:` right after `lemma` or after one group of levels (`f {ℓ κ} : A`), and no `=` before `:` (note: a definition has no keyword: write its signature, `f : A`, and under it its clauses, `f x = e`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 5: refused</summary><pre>from bench.Defs use rev
+from std.List use List, [], ◌∷◌, ◌++◌, append_assoc
+from std.Path use ◌≡◌
+
+lemma rev_append_singleton : (l : List ℕ) (x : ℕ) → rev (l ++ [x]) ≡ rev [x] ++ rev l
+unfolding rev
+rev_append_singleton [] x = refl
+rev_append_singleton (y ∷ ys) x =
+  rw (rev_append_singleton ys x, append_assoc) refl
+
+pub solution : (xs : List ℕ) → rev (rev xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) =
+  rw (rev_append_singleton (rev xs) x, solution xs) refl
+</pre><pre>src/Proof.antt:5:1: Parse: this is neither a signature `f : A` nor a definition `f … = e`: no `:` right after `lemma` or after one group of levels (`f {ℓ κ} : A`), and no `=` before `:` (note: a definition has no keyword: write its signature, `f : A`, and under it its clauses, `f x = e`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details></section><section><h2>3-fast-reverse: Not proved</h2><p><code>(xs : List ℕ) → onto xs [] ≡ rev xs</code></p><p></p><details><summary>Attempt 1: refused</summary><pre>from std.List use List, [], ◌∷◌, ◌++◌, append_assoc
+from std.Path use ◌≡◌, refl, sym, ap
+from bench.Defs use rev, onto
+
+lemma onto_append_done : (xs : List ℕ) (x : ℕ) (done : List ℕ) →
+  onto xs (x ∷ done) ≡ onto xs [] ++ (x ∷ done)
+onto_append_done [] x done = refl
+onto_append_done (y ∷ ys) x done =
+  let h1 = onto_append_done ys y (x ∷ done) in
+  let h2 = onto_append_done ys y [] in
+  let h3 = ap (λ t → t ++ (x ∷ done)) h2 in
+  let h4 = simp (append_assoc) in
+  h1 ∙ sym h4 ∙ sym h3
+
+pub solution : (xs : List ℕ) → onto xs [] ≡ rev xs
+solution [] = refl
+solution (x ∷ xs) =
+  unfolding rev
+  rw (sym (solution xs), onto_append_done xs x []) refl
+</pre><pre>src/Proof.antt:5:1: Parse: this is neither a signature `f : A` nor a definition `f … = e`: no `:` right after `lemma` or after one group of levels (`f {ℓ κ} : A`), and no `=` before `:` (note: a definition has no keyword: write its signature, `f : A`, and under it its clauses, `f x = e`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 2: refused</summary><pre>from std.List use List, [], ◌∷◌, ◌++◌, append_assoc
+from std.Path use ◌≡◌, refl, sym, ap
+from bench.Defs use rev, onto
+
+lemma onto-append-done : (xs : List ℕ) (x : ℕ) (done : List ℕ) →
+  onto xs (x ∷ done) ≡ onto xs [] ++ (x ∷ done)
+onto-append-done [] x done = refl
+onto-append-done (y ∷ ys) x done =
+  let h1 = onto-append-done ys y (x ∷ done) in
+  let h2 = onto-append-done ys y [] in
+  let h3 = ap (λ t → t ++ (x ∷ done)) h2 in
+  let h4 = simp (append_assoc) in
+  h1 ∙ sym h4 ∙ sym h3
+
+pub solution : (xs : List ℕ) → onto xs [] ≡ rev xs
+solution [] = refl
+solution (x ∷ xs) =
+  unfolding rev
+  rw (sym (solution xs), onto-append-done xs x []) refl
+</pre><pre>src/Proof.antt:5:1: Parse: this is neither a signature `f : A` nor a definition `f … = e`: no `:` right after `lemma` or after one group of levels (`f {ℓ κ} : A`), and no `=` before `:` (note: a definition has no keyword: write its signature, `f : A`, and under it its clauses, `f x = e`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 3: refused</summary><pre>from std.List use List, [], ◌∷◌, ◌++◌, append_assoc
+from std.Path use ◌≡◌, refl, sym, ap
+from bench.Defs use rev, onto
+
+onto-append-done : (xs : List ℕ) (x : ℕ) (done : List ℕ) →
+  onto xs (x ∷ done) ≡ onto xs [] ++ (x ∷ done)
+onto-append-done [] x done = refl
+onto-append-done (y ∷ ys) x done =
+  let h1 = onto-append-done ys y (x ∷ done) in
+  let h2 = onto-append-done ys y [] in
+  let h3 = ap (λ t → t ++ (x ∷ done)) h2 in
+  let h4 = simp (append_assoc) in
+  h1 ∙ sym h4 ∙ sym h3
+
+pub solution : (xs : List ℕ) → onto xs [] ≡ rev xs
+unfolding rev
+solution [] = refl
+solution (x ∷ xs) =
+  rw (sym (solution xs), onto-append-done xs x []) refl
+</pre><pre>src/Proof.antt:11:20: Parse: expected a λ binder
+  `x`, `_`, `{x}`, `{x = y}`, `⦃x⦄`, `⦃x = y⦄`, `(x : A)`, a tuple pattern `(x , y)`, a record&#x27;s pattern `record { f = x }`, or either with its type, `((x , y) : A)`
+  or the `.` ending the binders, found `→`
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 4: refused</summary><pre></pre><pre>src/Check.antt:5:22: Scope: module `bench.Proof` has no `solution` that can be named from here
+src/Check.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 34 of 36 imported module(s) whole (3577 kernel item(s)), 1 module(s) in part (2 declaration group(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in none of the checks by which this session admitted an item, and the items admitted on trust had no check in it
+</pre></details><details><summary>Attempt 5: refused</summary><pre>from bench.Defs use rev, onto
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+
+pub solution : (xs : List ℕ) → onto xs [] ≡ rev xs
+solution [] = refl
+solution (x ∷ xs) = simp (onto, rev)
+</pre><pre>src/Proof.antt:5:27: Scope: `ℕ` is not in scope: the native extension&#x27;s module `Prim.Native.Nat` has it but is not open — add `from Prim.Native.Nat use ℕ` at the top of the file (in `solution`)
+src/Proof.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 35 of 35 imported module(s) whole (3585 kernel item(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in none of the checks by which this session admitted an item, and the items admitted on trust had no check in it; 1 module(s) taken from the cache import an extension&#x27;s module themselves: the runs that cached them, and those that cached what rests on them, checked with native code enabled
+</pre></details></section><section><h2>4-run-length: Not proved</h2><p><code>(xs : List ℕ) → decode (encode xs) ≡ xs</code></p><p></p><details><summary>Attempt 1: refused</summary><pre>from bench.Defs use Run, run, copies, decode, push, encode
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌
+from native.Bool use eqb
+from std.Bool use cond
+
+pub solution : (xs : List ℕ) → decode (encode xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) =
+  let IH : decode (encode xs) ≡ xs := solution xs in
+  calc
+    decode (push x (encode xs))
+        ≡ x ∷ decode (encode xs) : simp (push, decode, copies, cond, eqb)
+    _ ≡ x ∷ xs : ap (λ t =&gt; x ∷ t) IH
+</pre><pre>src/Proof.antt:10:51: Parse: expected `=`, found `in` (note: a definition is written `f x = e`, under its signature `f : A`, and a local one `let x = e in t`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 2: refused</summary><pre>from bench.Defs use Run, run, copies, decode, push, encode
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌, ap
+from native.Bool use eqb
+from std.Bool use cond
+from Prim.Native.Nat use ℕ
+
+pub solution : (xs : List ℕ) → decode (encode xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) =
+  let IH : decode (encode xs) ≡ xs = solution xs in
+  calc
+    decode (push x (encode xs))
+        ≡ x ∷ decode (encode xs) : simp (push, decode, copies, cond, eqb)
+    _ ≡ x ∷ xs : ap (λ t =&gt; x ∷ t) IH
+</pre><pre>src/Proof.antt:14:9: Parse: this line was read as a continuation of the declaration above, which cannot go on with `:`
+  a new declaration starts at the block&#x27;s column; a continuation must fit where it joins
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 3: refused</summary><pre>from bench.Defs use Run, run, copies, decode, push, encode
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌, ap
+from std.Bool use cond
+from native.Bool use eqb
+from Prim.Native.Nat use ℕ
+
+pub solution : (xs : List ℕ) → decode (encode xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) =
+  calc
+    decode (push x (encode xs))
+        ≡ x ∷ decode (encode xs) : simp (push, decode, copies, cond, eqb)
+    _ ≡ x ∷ xs : ap (λ t =&gt; x ∷ t) (solution xs)
+</pre><pre>src/Proof.antt:13:9: Parse: this line was read as a continuation of the declaration above, which cannot go on with `:`
+  a new declaration starts at the block&#x27;s column; a continuation must fit where it joins
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 4: refused</summary><pre>from bench.Defs use Run, run, copies, decode, push, encode
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+from std.Bool use cond
+from native.Bool use eqb
+from Prim.Native.Nat use ℕ
+
+pub solution : (xs : List ℕ) → decode (encode xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) = grind
+</pre><pre>src/Proof.antt:9:15: ConstructorOfWrongType: in `solution`: bring in the `refl` of paths with a `use` line, from the module that has `◌≡◌`, or write the path from `a` to `a` as `λ i. a`
+  `refl` is not a constructor of `List`, the data type that the expected type `decode (encode []) ≡ []` ends in: it is a constructor of `Prim.Id`
+src/Proof.antt:1:21: warning: nothing in this file uses `Run`, `run`, `copies`, `push`: take them off the `use` line
+src/Proof.antt:4:19: warning: `cond` is brought in here and nothing in this file uses it: take it off the `use` line
+src/Proof.antt:5:22: warning: `eqb` is brought in here and nothing in this file uses it: take it off the `use` line
+src/Proof.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 36 of 37 imported module(s) whole (3616 kernel item(s)), 1 module(s) in part (5 declaration group(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in none of the checks by which this session admitted an item, and the items admitted on trust had no check in it; 2 module(s) taken from the cache import an extension&#x27;s module themselves: the runs that cached them, and those that cached what rests on them, checked with native code enabled
+</pre></details><details><summary>Attempt 5: refused</summary><pre>from bench.Defs use Run, run, copies, decode, push, encode
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ◌≡◌, refl
+from std.Bool use cond
+from native.Bool use eqb
+from Prim.Native.Nat use ℕ, suc, zero
+
+unfolding encode push decode copies
+
+pub solution : (xs : List ℕ) → decode (encode xs) ≡ xs
+solution [] = refl
+solution (x ∷ xs) = grind
+</pre><pre>src/Proof.antt:8:1: Scope: an `unfolding` line stands directly under the signature of a definition, above its first clause; for several definitions, put one line first in a `mod _ where` block around them
+src/Proof.antt:11:15: TypeMismatch: in `solution`: expected type `decode (encode []) ≡ []`, but this has type `decode (encode []) ≡ decode (encode [])`
+  `decode`, `encode` do not unfold here: if the body needs them, name them on an `unfolding` line under this declaration&#x27;s signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+src/Proof.antt:10:5: note: the last of 3 trial runs of this declaration was refused too. (in `solution`)
+  That run had the line `unfolding decode encode push` under its signature.
+  antt tried what this refusal may wait on.
+  That run&#x27;s refusal: `grind` found no proof.
+  It did not look into `encode xs`, `copies x 1 ++ []`, whether `decode (encode (x ∷ xs))` is `x ∷ xs`, so these may not break the goal: the goal fails, where it asks for `decode (encode (x ∷ xs)) ≡ x ∷ xs`, at `encode (x ∷ xs)` = `run x 0 ∷ []`, `encode xs` = `[]`
+  list a lemma about the terms that it did not look into.
+src/Proof.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes; 1 error outside any declaration; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 37 of 37 imported module(s) whole (3641 kernel item(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in none of the checks by which this session admitted an item, and the items admitted on trust had no check in it; 3 module(s) taken from the cache import an extension&#x27;s module themselves: the runs that cached them, and those that cached what rests on them, checked with native code enabled
+</pre></details></section><section><h2>5-insertion-sort: Not proved</h2><p><code>(xs : List ℕ) → Sorted (sort xs)</code></p><p></p><details><summary>Attempt 1: refused</summary><pre>from bench.Defs use insert, sort, Sorted
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+
+unfoldable pub insert_sorted : (x : ℕ) → (xs : List ℕ) → Sorted xs → Sorted (insert x xs)
+insert_sorted x [] _ = Sorted.one x
+insert_sorted x (y ∷ ys) hys =
+  let hxy : x ≤ y := omega
+  let hyx : y ≤ x := omega
+  cond (leb x y)
+    (Sorted.more x y [] hxy (Sorted.one y))
+    (Sorted.more y x [] hyx (Sorted.one x))
+
+pub solution : (xs : List ℕ) → Sorted (sort xs)
+solution [] = Sorted.none
+solution (x ∷ xs) = insert_sorted x (sort xs) (solution xs)
+</pre><pre>src/Proof.antt:16:1: Parse: expected `=`, found the start of a new declaration (a line at the block&#x27;s indentation) (note: a definition is written `f x = e`, under its signature `f : A`, and a local one `let x = e in t`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 2: refused</summary><pre>from bench.Defs use insert, sort, Sorted
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+
+unfoldable pub insert_sorted : (x : ℕ) → (xs : List ℕ) → Sorted xs → Sorted (insert x xs)
+insert_sorted x [] (Sorted.none) = Sorted.one x
+insert_sorted x (y ∷ []) (Sorted.one y) =
+  let hxy : x ≤ y = omega in
+  let hyx : y ≤ x = omega in
+  cond (leb x y)
+    (Sorted.more x y [] hxy (Sorted.one y))
+    (Sorted.more y x [] hyx (Sorted.one x))
+insert_sorted x (y ∷ (z ∷ zs)) (Sorted.more y z zs hle hzs) =
+  let hxy : x ≤ y = omega in
+  let hyx : y ≤ x = omega in
+  cond (leb x y)
+    (Sorted.more x y (z ∷ zs) hxy (Sorted.more y z zs hle hzs))
+    (let hb : ℕ = cond (leb x z) x z in
+     let htail : List ℕ = cond (leb x z) (z ∷ zs) (insert x zs) in
+     let hyb : y ≤ hb = omega (hle, hyx) in
+     let h&#x27; : Sorted (insert x (z ∷ zs)) = insert_sorted x (z ∷ zs) hzs in
+     Sorted.more y hb htail hyb h&#x27;)
+
+pub solution : (xs : List ℕ) → Sorted (sort xs)
+solution [] = Sorted.none
+solution (x ∷ xs) = insert_sorted x (sort xs) (solution xs)
+</pre><pre>src/Proof.antt:9:38: Scope: `y` is bound twice in one left-hand side (in `insert_sorted`)
+src/Proof.antt:27:15: TypeMismatch: this `bench.Defs.none` lands at index `[]` (position 1) but the expected type `Sorted (sort [])` has `sort []` there (in `solution`)
+src/Proof.antt:26:5: note: a trial run of this declaration came to no verdict: it mentions a declaration that was not admitted. (in `solution`)
+  That run had the line `unfolding sort` under its signature.
+  antt tried what this refusal may wait on.
+src/Proof.antt: 0 declaration(s) admitted, 2 rejected, 0 with holes; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 36 of 37 imported module(s) whole (3616 kernel item(s)), 1 module(s) in part (3 declaration group(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in none of the checks by which this session admitted an item, and the items admitted on trust had no check in it; 2 module(s) taken from the cache import an extension&#x27;s module themselves: the runs that cached them, and those that cached what rests on them, checked with native code enabled
+</pre></details><details><summary>Attempt 3: refused</summary><pre>from bench.Defs use insert, sort, Sorted
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+
+unfoldable pub insert_sorted : (x : ℕ) → (xs : List ℕ) → Sorted xs → Sorted (insert x xs)
+insert_sorted x [] (Sorted.none) = Sorted.one x
+insert_sorted x (y ∷ []) (Sorted.one _) =
+  let hxy : x ≤ y = omega in
+  let hyx : y ≤ x = omega in
+  cond (leb x y)
+    (Sorted.more x y [] hxy (Sorted.one y))
+    (Sorted.more y x [] hyx (Sorted.one x))
+insert_sorted x (y ∷ (z ∷ zs)) (Sorted.more a b cs hle hzs) =
+  let hxy : x ≤ y = omega in
+  let hyx : y ≤ x = omega in
+  cond (leb x y)
+    (Sorted.more x y (z ∷ zs) hxy (Sorted.more y z zs hle hzs))
+    (let hb : ℕ = cond (leb x z) x z in
+     let htail : List ℕ = cond (leb x z) (z ∷ zs) (insert x zs) in
+     let hyb : y ≤ hb = omega (hle, hyx) in
+     let h&#x27; : Sorted (insert x (z ∷ zs)) = insert_sorted x (z ∷ zs) hzs in
+     Sorted.more y hb htail hyb h&#x27;)
+
+unfolding sort
+pub solution : (xs : List ℕ) → Sorted (sort xs)
+solution [] = Sorted.none
+solution (x ∷ xs) = insert_sorted x (sort xs) (solution xs)</pre><pre>src/Proof.antt:8:36: TypeMismatch: this `bench.Defs.one` lands at index `x ∷ []` (position 1) but the expected type `Sorted (insert x [])` has `insert x []` there (in `insert_sorted`)
+src/Proof.antt:7:16: note: a trial run of this declaration was refused too. (in `insert_sorted`)
+  That run had the line `unfolding insert` under its signature.
+  antt tried what this refusal may wait on.
+  That run&#x27;s refusal: `omega`: the goal does not follow from what it read.
+  All of that holds, and the goal fails, at `x` = 1, `y` = 0.
+  It read 0 hypotheses about numbers.
+  A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors.
+src/Proof.antt:26:1: Scope: an `unfolding` line stands directly under the signature of a definition, above its first clause; for several definitions, put one line first in a `mod _ where` block around them
+src/Proof.antt:28:15: TypeMismatch: this `bench.Defs.none` lands at index `[]` (position 1) but the expected type `Sorted (sort [])` has `sort []` there (in `solution`)
+src/Proof.antt:27:5: note: a trial run of this declaration came to no verdict: it mentions a declaration that was not admitted. (in `solution`)
+  That run had the line `unfolding sort` under its signature.
+  antt tried what this refusal may wait on.
+src/Proof.antt: 0 declaration(s) admitted, 2 rejected, 0 with holes; 1 error outside any declaration; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 37 of 37 imported module(s) whole (3628 kernel item(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in none of the checks by which this session admitted an item, and the items admitted on trust had no check in it; 3 module(s) taken from the cache import an extension&#x27;s module themselves: the runs that cached them, and those that cached what rests on them, checked with native code enabled
+</pre></details><details><summary>Attempt 4: refused</summary><pre>from bench.Defs use insert, sort, Sorted
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+
+unfolding sort
+
+unfoldable pub insert_sorted : (x : ℕ) → (xs : List ℕ) → Sorted xs → Sorted (insert x xs)
+insert_sorted x [] (Sorted.none) = Sorted.one x
+insert_sorted x (y ∷ []) (Sorted.one y) =
+  let hxy : x ≤ y = omega
+  let hyx : y ≤ x = omega
+  cond (leb x y)
+    (Sorted.more x y [] hxy (Sorted.one y))
+    (Sorted.more y x [] hyx (Sorted.one x))
+
+insert_sorted x (y ∷ (z ∷ zs)) (Sorted.more y z zs hle hzs) =
+  let hxy : x ≤ y = omega
+  let hyx : y ≤ x = omega
+  cond (leb x y)
+    (Sorted.more x y (z ∷ zs) hxy (Sorted.more y z zs hle hzs))
+    (let hb : ℕ = cond (leb x z) x z
+     let htail : List ℕ = cond (leb x z) (z ∷ zs) (insert x zs)
+     let hyb : y ≤ hb = omega (hle, hyx)
+     let h&#x27; : Sorted (insert x (z ∷ zs)) = insert_sorted x (z ∷ zs) hzs
+     Sorted.more y hb htail hyb h&#x27;)
+
+pub solution : (xs : List ℕ) → Sorted (sort xs)
+solution [] = Sorted.none
+solution (x ∷ xs) = insert_sorted x (sort xs) (solution xs)
+</pre><pre>src/Proof.antt:18:1: Parse: expected `in`, found the start of a new declaration (a line at the block&#x27;s indentation) (note: a `let` goes on with `in` and the term that uses it, `let x = a in t`; only a statement of a `do` block has no `in`)
+src/Proof.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes; stopped before the end of the file
+</pre></details><details><summary>Attempt 5: refused</summary><pre>from bench.Defs use insert, sort, Sorted
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+
+unfolding sort
+
+unfoldable pub insert_sorted : (x : ℕ) → (xs : List ℕ) → Sorted xs → Sorted (insert x xs)
+insert_sorted x [] (Sorted.none) = Sorted.one x
+insert_sorted x (y ∷ []) (Sorted.one y) =
+  let hxy : x ≤ y = omega in
+  let hyx : y ≤ x = omega in
+  cond (leb x y)
+    (Sorted.more x y [] hxy (Sorted.one y))
+    (Sorted.more y x [] hyx (Sorted.one x))
+
+insert_sorted x (y ∷ (z ∷ zs)) (Sorted.more y z zs hle hzs) =
+  let hxy : x ≤ y = omega in
+  let hyx : y ≤ x = omega in
+  cond (leb x y)
+    (Sorted.more x y (z ∷ zs) hxy (Sorted.more y z zs hle hzs))
+    (let hb : ℕ = cond (leb x z) x z in
+     let htail : List ℕ = cond (leb x z) (z ∷ zs) (insert x zs) in
+     let hyb : y ≤ hb = omega (hle, hyx) in
+     let h&#x27; : Sorted (insert x (z ∷ zs)) = insert_sorted x (z ∷ zs) hzs in
+     Sorted.more y hb htail hyb h&#x27;)
+
+pub solution : (xs : List ℕ) → Sorted (sort xs)
+solution [] = Sorted.none
+solution (x ∷ xs) = insert_sorted x (sort xs) (solution xs)
+</pre><pre>src/Proof.antt:7:1: Scope: an `unfolding` line stands directly under the signature of a definition, above its first clause; for several definitions, put one line first in a `mod _ where` block around them
+src/Proof.antt:11:38: Scope: `y` is bound twice in one left-hand side (in `insert_sorted`)
+src/Proof.antt:30:15: TypeMismatch: this `bench.Defs.none` lands at index `[]` (position 1) but the expected type `Sorted (sort [])` has `sort []` there (in `solution`)
+src/Proof.antt:29:5: note: a trial run of this declaration came to no verdict: it mentions a declaration that was not admitted. (in `solution`)
+  That run had the line `unfolding sort` under its signature.
+  antt tried what this refusal may wait on.
+src/Proof.antt: 0 declaration(s) admitted, 2 rejected, 0 with holes; 1 error outside any declaration; from the cache ON TRUST, neither elaborated nor checked again (--no-cache checks everything): 37 of 37 imported module(s) whole (3628 kernel item(s)); native code enabled (nat: &quot;native-extensions&quot; in the project file): it answered in none of the checks by which this session admitted an item, and the items admitted on trust had no check in it; 3 module(s) taken from the cache import an extension&#x27;s module themselves: the runs that cached them, and those that cached what rests on them, checked with native code enabled
+</pre></details></section></html>
