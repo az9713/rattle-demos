@@ -1,0 +1,19 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from std.List use List
+from std.Path use ◌≡◌
+from transfer.Bank use count, count_put, get, put, total, total_put, transfer_buggy
+
+-- The same statement and the same proof, for the buggy version. AnTT must refuse it.
+buggy_keeps_total : (source target amount : ℕ) (xs : List ℕ)
+  → source < count xs → target < count xs → amount ≤ get source xs
+  → total (transfer_buggy source target amount xs) ≡ total xs
+unfolding transfer_buggy
+buggy_keeps_total source target amount xs hs ht ha =
+  omega (total_put source left xs hs, total_put target (get target xs + amount) ys ht2)
+  where
+    left : ℕ
+    left = get source xs - amount
+    ys : List ℕ
+    ys = put source left xs
+    ht2 : target < count ys
+    ht2 = omega (count_put source left xs, ht)

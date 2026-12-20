@@ -1,0 +1,70 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+-- The number of accounts, the total, and one balance.
+pub count : List ℕ → ℕ
+count [] = 0
+count (x ∷ xs) = suc (count xs)
+
+pub total : List ℕ → ℕ
+total [] = 0
+total (x ∷ xs) = x + total xs
+
+pub get : ℕ → List ℕ → ℕ
+get i [] = 0
+get zero (x ∷ xs) = x
+get (suc i) (x ∷ xs) = get i xs
+
+pub put : ℕ → ℕ → List ℕ → List ℕ
+put i v [] = []
+put zero v (x ∷ xs) = v ∷ xs
+put (suc i) v (x ∷ xs) = x ∷ put i v xs
+
+-- The bug: both balances come from the old list.
+unfoldable pub transfer_buggy : ℕ → ℕ → ℕ → List ℕ → List ℕ
+transfer_buggy source target amount xs =
+  put target (get target xs + amount) (put source (get source xs - amount) xs)
+
+-- The correction: the target balance comes from the new list.
+pub deposit : ℕ → ℕ → List ℕ → List ℕ
+deposit i amount xs = put i (get i xs + amount) xs
+
+pub withdraw : ℕ → ℕ → List ℕ → List ℕ
+withdraw i amount xs = put i (get i xs - amount) xs
+
+pub transfer : ℕ → ℕ → ℕ → List ℕ → List ℕ
+transfer source target amount xs = deposit target amount (withdraw source amount xs)
+
+-- A write changes the total by the new balance less the old balance.
+pub total_put : (i v : ℕ) (xs : List ℕ) → i < count xs → total (put i v xs) + get i xs ≡ total xs + v
+unfolding count total get put
+total_put i v [] h = absurd omega
+total_put zero v (x ∷ xs) h = omega
+total_put (suc i) v (x ∷ xs) h = omega (total_put i v xs (omega h))
+
+pub count_put : (i v : ℕ) (xs : List ℕ) → count (put i v xs) ≡ count xs
+unfolding count put
+count_put i v [] = refl
+count_put zero v (x ∷ xs) = refl
+count_put (suc i) v (x ∷ xs) = omega (count_put i v xs)
+
+-- THE THEOREM. It includes the case source = target.
+pub transfer_keeps_total : (source target amount : ℕ) (xs : List ℕ)
+  → source < count xs → target < count xs → amount ≤ get source xs
+  → total (transfer source target amount xs) ≡ total xs
+unfolding transfer deposit withdraw
+transfer_keeps_total source target amount xs hs ht ha =
+  omega (total_put source left xs hs, total_put target (get target ys + amount) ys ht2)
+  where
+    left : ℕ
+    left = get source xs - amount
+    ys : List ℕ
+    ys = put source left xs
+    ht2 : target < count ys
+    ht2 = omega (count_put source left xs, ht)
+
+-- The bug, as a theorem: one account with 100. Send 50 to itself. The total is 150.
+pub buggy_makes_money : total (transfer_buggy 0 0 50 [ 100 ]) ≡ 150
+unfolding total transfer_buggy get put
+buggy_makes_money = refl

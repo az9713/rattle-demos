@@ -61,6 +61,8 @@ These projects run in WSL Ubuntu. Complete the [quickstart](../getting-started/q
 4. The refusal from AnTT for the buggy version.
 5. A corrected version that AnTT accepts.
 
+**Status.** Built and run on the laptop on 2026-12-19. See [`examples/buggy-transfer`](https://github.com/az9713/rattle-demos/tree/main/examples/buggy-transfer).
+
 **Limit.** The proof is about the AnTT model, not about the Python code. P7 removes this limit, because Rattle proves the code itself.
 
 **Source.** The video describes this transfer bug and a rate limiter with an overflow. We searched `rattle/tests` and `rattle/examples` and did not find either demo. The repository has a different [`bank` program](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/first_programs/bank/src/main.rt). It gets the target account again after the withdrawal, so it does not have this bug.
@@ -87,7 +89,9 @@ These projects run in WSL Ubuntu. Complete the [quickstart](../getting-started/q
 
 **What you build.** A small web page. You enter `1 2 add 7 mul neg`. The page shows the bytes, the output `-21`, and the theorem in plain language. The compiler is [`x86-model/x86-demo`](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-demo/README.md).
 
-**Needs.** Lean through `elan`. Upstream says that the build needs about 1 GiB for each thread that Lean starts. WSL has 12 threads and 15 GB, so the margin is small. We did not run this build.
+**Needs.** Lean through `elan`. Upstream says that the build needs about 1 GiB for each thread that Lean starts. Our build used 10 threads. It took 3 minutes 52 seconds, and the highest memory in use was 3.6 GB.
+
+**Status.** Built and run on the laptop on 2026-12-19. See [`examples/verified-compiler`](https://github.com/az9713/rattle-demos/tree/main/examples/verified-compiler).
 
 **Limit.** `./program` runs natively on the laptop. The run on the model needs Linux 6.7 or later, and WSL has 6.6.87.2.
 
@@ -207,6 +211,7 @@ The proof in this project is about the code that runs. The proof in P1 is about 
 | Claim | Evidence |
 |---|---|
 | Laptop memory, CPU flags, and WSL kernel | Measured on the laptop on 2026-12-19 |
+| P1 and P3 run on the laptop | Measured on 2026-12-19 |
 | AnTT runs on the laptop | Measured. See the [quickstart](../getting-started/quickstart.md) |
 | Memory, time, and disk for the other builds | Upstream documents. Not run here |
 | RunPod prices | RunPod catalog on 2026-12-19. No Pod was created |

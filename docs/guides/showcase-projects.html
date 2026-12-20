@@ -196,6 +196,7 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <li>The refusal from AnTT for the buggy version.</li>
 <li>A corrected version that AnTT accepts.</li>
 </ol>
+<p><strong>Status.</strong> Built and run on the laptop on 2026-12-19. See <a href="https://github.com/az9713/rattle-demos/tree/main/examples/buggy-transfer"><code>examples/buggy-transfer</code></a>.</p>
 <p><strong>Limit.</strong> The proof is about the AnTT model, not about the Python code. P7 removes this limit, because Rattle proves the code itself.</p>
 <p><strong>Source.</strong> The video describes this transfer bug and a rate limiter with an overflow. We searched <code>rattle/tests</code> and <code>rattle/examples</code> and did not find either demo. The repository has a different <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/first_programs/bank/src/main.rt"><code>bank</code> program</a>. It gets the target account again after the withdrawal, so it does not have this bug.</p>
 <h3 id="p2-agent-proof-benchmark">P2: Agent proof benchmark</h3>
@@ -213,7 +214,8 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <h3 id="p3-a-verified-compiler-in-lean">P3: A verified compiler in Lean</h3>
 <p><strong>What it shows.</strong> The theorem covers the machine code that runs, not only the source.</p>
 <p><strong>What you build.</strong> A small web page. You enter <code>1 2 add 7 mul neg</code>. The page shows the bytes, the output <code>-21</code>, and the theorem in plain language. The compiler is <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-demo/README.md"><code>x86-model/x86-demo</code></a>.</p>
-<p><strong>Needs.</strong> Lean through <code>elan</code>. Upstream says that the build needs about 1 GiB for each thread that Lean starts. WSL has 12 threads and 15 GB, so the margin is small. We did not run this build.</p>
+<p><strong>Needs.</strong> Lean through <code>elan</code>. Upstream says that the build needs about 1 GiB for each thread that Lean starts. Our build used 10 threads. It took 3 minutes 52 seconds, and the highest memory in use was 3.6 GB.</p>
+<p><strong>Status.</strong> Built and run on the laptop on 2026-12-19. See <a href="https://github.com/az9713/rattle-demos/tree/main/examples/verified-compiler"><code>examples/verified-compiler</code></a>.</p>
 <p><strong>Limit.</strong> <code>./program</code> runs natively on the laptop. The run on the model needs Linux 6.7 or later, and WSL has 6.6.87.2.</p>
 <h2 id="colab-projects">Colab projects</h2>
 <h3 id="p4-check-a-proof-in-a-notebook">P4: Check a proof in a notebook</h3>
@@ -346,6 +348,10 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <tr>
 <td>Laptop memory, CPU flags, and WSL kernel</td>
 <td>Measured on the laptop on 2026-12-19</td>
+</tr>
+<tr>
+<td>P1 and P3 run on the laptop</td>
+<td>Measured on 2026-12-19</td>
 </tr>
 <tr>
 <td>AnTT runs on the laptop</td>

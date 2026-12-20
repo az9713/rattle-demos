@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="dark">
+<title>A compiler with a proof</title>
+<style>
+  body { background: #0f172a; color: #e2e8f0; font: 17px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 4rem }
+  h1, h2 { line-height: 1.25 } h2 { margin-top: 2.5rem }
+  form { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 }
+  label { flex-basis: 100%; color: #cbd5e1 }
+  input { flex: 1 1 16rem; min-width: 0; font: 1.1rem ui-monospace, monospace }
+  input, button { padding: .6rem .8rem; border-radius: 6px; border: 1px solid #64748b; background: #1e293b; color: inherit }
+  button { background: #fb923c; border-color: #fb923c; color: #0f172a; font: 600 1rem system-ui; cursor: pointer }
+  :focus-visible { outline: 3px solid #2dd4bf; outline-offset: 2px }
+  .output { font: 600 clamp(2rem, 9vw, 3.5rem)/1.2 ui-monospace, monospace; color: #2dd4bf; margin: 0; overflow-wrap: anywhere }
+  .error { border: 1px solid #f87171; border-radius: 6px; padding: .75rem 1rem }
+  pre { background: #1e293b; padding: 1rem; overflow: auto; max-height: 24rem; border-radius: 6px; font-size: .85rem }
+  code { color: #fdba74 }
+</style>
+<h1>A compiler with a proof</h1>
+<p>Enter a calculation. The compiler makes a Linux program that prints the answer.</p>
+<form>
+  <label for="e">Put the numbers before the operator: <code>1 2 add</code> is 1 + 2. Operators: add, sub, mul, neg, not, and, or, xor.</label>
+  <input id="e" name="e" value="{{expression}}" autocomplete="off" spellcheck="false">
+  <button>Compile and run</button>
+</form>
+{{result}}
+<h2>What the theorem says</h2>
+<p>For <strong>every</strong> calculation whose program fits in memory below its stack, the program prints the correct 64-bit answer and a new line. It does nothing else, and it exits with status 0.</p>
+<p>The theorem is about the bytes of the program file, not only about the compiler's source. A test checks some calculations. This theorem covers all of them. Its name is <code>CompilerCorrect</code>, and Lean checked its proof when you built the compiler.</p>
+<h2>What you must still trust</h2>
+<ul>
+  <li>The model of the x86-64 processor and of Linux is accurate.</li>
+  <li>Linux starts the program correctly, lets it write and exit, and continues to run it.</li>
+  <li>Each write succeeds, and nothing outside stops the program.</li>
+  <li>Lean, and the small part that reads your text and writes the file. The proof does not cover that part.</li>
+</ul>
+<p>Numbers have 64 bits. If an answer is too large, it wraps: <code>9223372036854775807 1 add</code> gives <code>-9223372036854775808</code>. The theorem includes this rule.</p>
+</html>
