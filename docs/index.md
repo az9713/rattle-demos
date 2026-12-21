@@ -15,6 +15,7 @@ Rattle is a Rust-like language whose compiler builds a program only when a proof
 | [The trust chain](concepts/trust-chain.md) | What is proved, what is tested, and what is trusted |
 | [Completed projects](guides/completed-projects.md) | A summary for beginners of the five projects that we completed |
 | [RunPod results](guides/runpod-results.md) | P6 to P9 and the backend recheck on a rented CPU: results, cost, and how Claude Code controlled the Pod |
+| [Outstanding tasks](guides/outstanding-tasks.md) | The work that is not done yet, with cost and machine |
 | [Showcase projects](guides/showcase-projects.md) | 12 projects for the laptop, Colab, and RunPod |
 | [Common issues](troubleshooting/common-issues.md) | Windows checkout failures, WSL downloads, and limits |
 
