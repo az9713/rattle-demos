@@ -14,6 +14,68 @@ All work uses upstream Rattle commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`.
 
 **Total cost: $1.02 for 3 h 4 min 40 s of billed time.**
 
+## For readers new to Rattle: what each run had to show
+
+### Three words first
+
+- A **contract** is a statement that a function must satisfy, for every input. For example: "after a transfer, the total of the two balances is the same as before".
+- A **proof** is an argument that the code satisfies its contract. **AnTT**, the proof checker in Rattle, reads the proof and accepts it or refuses it.
+- The **Rattle compiler** builds a program only when AnTT accepts every proof. If a proof fails, there is no program. The compiler prints an **open goal**: the part of the contract that it could not prove, often with an input that breaks it (a **counterexample**).
+
+So a test checks some inputs, but a proof covers all inputs. You do not have to trust the person or the AI who wrote the code. You must trust the checker, and you must read the contract.
+
+### P6: Build the Rattle compiler
+
+| | |
+|---|---|
+| **What had to be shown** | The compiler can be built from its source on a computer that we rent. Rattle's compiler is written in Rattle, so it compiles itself. When a compiler builds itself two times and the two results are equal byte for byte, the build is stable and repeatable. Upstream expects this match after four to six hours on 12 cores with 32 GiB |
+| **What is proved here** | Nothing yet. P6 is the step that makes the tool for P7, P8 and P9. The compiler itself is not proved, and its own last message says so |
+| **The result** | PASS. The build finished in 2 h 10 min with exit status 0. Stage 4 and stage 5 are equal |
+| **The evidence** | The SHA-256 of `build/rattle`, `build/stage4/rattle` and `build/stage5/rattle` is the same: `f33002fb…` (`p6/rattle.sha256`). `cmp` and `diff --recursive` found no difference (`p6/stage4-stage5.txt`). The last line of `p6/build.log` is "Stages 4 and 5 are equal. The compiler is build/rattle, and no theorem covers it." |
+
+### P7: From Rust to proved
+
+| | |
+|---|---|
+| **What had to be shown** | Rattle can find a real bug in the code that runs, not in a separate model. The function moves money between two accounts. Its contract: **the total of the two balances does not change**. The correct code must be proved. The code with the P1 bug (read both balances, then write both) must be refused |
+| **What is proved** | For every pair of balances, every pair of accounts and every amount that the conditions allow, the correct `transfer` keeps the total the same, and no addition overflows 64 bits |
+| **The result** | PASS on both sides. The compiler built the correct version: 3 of 3 tests pass, and the proof uses no axiom (no fact assumed without proof). The compiler refused the buggy version with 3 open goals. One goal has the counterexample: move 1 from an account with 1 to the **same** account, and the balance becomes 2. Money was created |
+| **The evidence** | `p7/step2-fixed.log` (exit 0, "3 tests pass", no axiom line). `p7/step3-buggy.log` and `p7/open-goal.txt` (exit 1, the 3 goals and their values). `p7/bug.diff` shows the only change: 4 lines of the body. We also ran the buggy version without proofs: it returned 180 instead of 150, so the counterexample is a real fault at run time (`p7/buggy-unproved.status`) |
+
+### P8: Verified zlib against other libraries
+
+| | |
+|---|---|
+| **What had to be shown** | Verified code can also be fast. Upstream's zlib program is proved to compress and decompress correctly, down to the machine code, also its hand-written AVX-512 assembly. We wanted to see if it can compete with zlib and libdeflate, which are not verified |
+| **What is proved** | Upstream proves that the program agrees with a small specification of the zlib format (RFC 1950 and RFC 1951). We did not change this proof. The compiler checked it again when it built the program on the Pod. Our part is the measurement of speed and size |
+| **The result** | PASS. Each file came back unchanged after compress and decompress. At level 6, on our three files, Rattle compressed 6.5 to 9.3 times faster than zlib 1.3, and 2.0 to 5.1 times faster than libdeflate 1.19. Its output was at most 0.4% larger than the smallest output, and on the text file it was the smallest |
+| **The evidence** | `p8/build.log` (both builds pass). `p8/bench.log` (each round trip "roundtrip-ok", the times of 10 runs, the output sizes). `p8/json/` (the raw `hyperfine` data). The limit: one level and three files is a small test. Upstream's full benchmark is much larger |
+
+### P9: Verified ray tracer gallery
+
+| | |
+|---|---|
+| **What had to be shown** | A program that draws pictures can have a proof that starts from the physics of light. The renderer is proved to make an image that its specification accepts, and the specification is proved to approach the physics. The physics proof works only for a scene with no z-fighting (two faces of different colors in the same place). So a proved checker must refuse such a scene **before** the render |
+| **What is proved** | Upstream proves the renderer and the checker. We did not change the proofs. We added a new scene, and a second scene with z-fighting on purpose |
+| **The result** | PASS. Our correct scene rendered in 0.45 s, and the five upstream scenes rendered too. The checker refused our scene with z-fighting, and named the two blocks: "z-fighting between the block from (-6000, 0, 0) to (-4000, 1000, 2000) and the block from (-5000, 0, 0) to (-3000, 1000, 2000)" |
+| **The evidence** | `p9/lab.rs` (the new scenes). `p9/lab_fight.err` and `p9/lab_fight.status` (the refusal, exit 1). `p9/*.time` (the render times). The pictures below. The limit: the proof does not say how close one picture is to the physics. It says that the method approaches the physics |
+
+### The backend recheck
+
+| | |
+|---|---|
+| **What had to be shown** | P6 showed that no theorem covers the compiler. So a bug in the compiler could, in principle, accept a wrong proof. The recheck checks a program's proof again **without the compiler**: AnTT alone checks it, and a small proved part of the compiler (the backend) makes the program again |
+| **The result** | PASS for upstream's `cat` program: "/r/recheck/cat meets …/claims/cat.antt", exit 0. We did not run the larger `verified` example, because it needs 33 GB and the Pod had 29.8 GiB |
+| **The evidence** | `recheck/run.log` and `recheck/recheck.time` |
+
+### What a reader must still trust
+
+| Run | What you must trust or read |
+|---|---|
+| P6 | Nothing is proved. The equal stages show a stable build |
+| P7, P8, P9 | AnTT, the compiler `build/rattle` (not proved, it links AnTT and musl), and the contract. Read the contract: a proof shows that the code agrees with it, not that it says what you want |
+| Recheck | AnTT and the backend's own proof. The compiler is not trusted for `cat` |
+
 ### Why the runs were shorter and cheaper than the estimate
 
 Before the runs, we estimated 10 to 16 hours for P6, and $4.55 to $6.80 for all runs.
