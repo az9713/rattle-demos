@@ -14,6 +14,17 @@ All work uses upstream Rattle commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`.
 
 **Total cost: $1.02 for 3 h 4 min 40 s of billed time.**
 
+### Why the runs were shorter and cheaper than the estimate
+
+Before the runs, we estimated 10 to 16 hours for P6, and $4.55 to $6.80 for all runs.
+
+- We assumed that the build time grows when there are fewer cores. The build used only 4.28 of its 8 vCPUs on average (9.25 CPU-hours in 2 h 10 min). So the speed of one thread sets the time, not the number of cores.
+- The Zen 5 CPU is probably faster than the machine that upstream used. Upstream does not name that machine, so we cannot confirm this.
+- P7 to P9 were small: the P8 timing took 37 s, and the renders were at 1280x720.
+- We used the 8 vCPU price and no volume disk, and we deleted the Pod 9 minutes after the last job.
+
+The [full explanation](#why-the-runs-took-less-time-and-money-than-the-estimate) is near the end of this page.
+
 ## The computer
 
 ### What we rented
