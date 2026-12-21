@@ -1,0 +1,76 @@
+Another command (pid=298422) is running. Waiting for it to complete on the server (server_pid=297459)...
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 7 targets (1 packages loaded, 0 targets configured)
+Analyzing: 7 targets (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed 7 targets (1 packages loaded, 12 targets configured).
+ERROR: /r/rattle/rattle/tests/p7_transfer/BUILD.bazel:3:13: Checking the theorem of //tests/p7_transfer:p7_transfer.baseline failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //tests/p7_transfer:p7_transfer.baseline) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name p7_transfer --output bazel-out/k8-fastbuild/bin/tests/p7_transfer/p7_transfer.baseline.theorem --threads 12 --logic-hashes ... (remaining 107 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `main` has goals that its tactic doesn't prove
+  --> tests/p7_transfer/src/main.rt:24:1
+   |
+24 | fn main() -> u8 {
+   | ^
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      borrow-transfer : { new : Bank-Value; }
+      transfer : { result : ⊤; ensures : { value : ⟦bank.new.a + bank.new.b ≡ bank.old.a + bank.old.b⟧ where bank = { old = { a = 100; b = 50; }; new = borrow-transfer.new; }; }; }
+      ranges-returned-bank : { bank-a : borrow-transfer.new.a < (2 ^ 64); bank-b : borrow-transfer.new.b < (2 ^ 64); }
+      borrow-transfer-2 : { new : Bank-Value; }
+    goal transfer-2-requires, line 27 : ⟦(from < 2) × (to < 2); (from ≡ 0 → cents ≤ bank.old.a) × (from ≡ 1 → cents ≤ bank.old.b); bank.old.a + bank.old.b < 18446744073709551616⟧ where bank = { old = borrow-transfer.new; new = borrow-transfer-2.new; }, from = 1, to = 1, cents = 20
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ 20 known.borrow-transfer.new.b`, at `known.borrow-transfer.new.b` = `0`, `known.borrow-transfer.new.a` = `150`, `known.this-call.lock_limit` = `4294967296`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.p7_transfer.crate.needs use main-transfer-2-requires-goal
+      pub main-transfer-2-requires {𝓁} : main-transfer-2-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-transfer-2-requires known = grind_qf
+
+found 1 error
+[30 / 35] 2 / 3 tests, 1 failed; Checking the theorem of //tests/p7_transfer:p7_transfer; 1s processwrapper-sandbox
+ERROR: /r/rattle/rattle/tests/p7_transfer/BUILD.bazel:3:13: Checking the theorem of //tests/p7_transfer:p7_transfer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //tests/p7_transfer:p7_transfer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name p7_transfer --output bazel-out/k8-fastbuild/bin/tests/p7_transfer/p7_transfer.theorem --threads 12 --logic-hashes ... (remaining 107 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `main` has goals that its tactic doesn't prove
+  --> tests/p7_transfer/src/main.rt:24:1
+   |
+24 | fn main() -> u8 {
+   | ^
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      borrow-transfer : { new : Bank-Value; }
+      transfer : { result : ⊤; ensures : { value : ⟦bank.new.a + bank.new.b ≡ bank.old.a + bank.old.b⟧ where bank = { old = { a = 100; b = 50; }; new = borrow-transfer.new; }; }; }
+      ranges-returned-bank : { bank-a : borrow-transfer.new.a < (2 ^ 64); bank-b : borrow-transfer.new.b < (2 ^ 64); }
+      borrow-transfer-2 : { new : Bank-Value; }
+    goal transfer-2-requires, line 27 : ⟦(from < 2) × (to < 2); (from ≡ 0 → cents ≤ bank.old.a) × (from ≡ 1 → cents ≤ bank.old.b); bank.old.a + bank.old.b < 18446744073709551616⟧ where bank = { old = borrow-transfer.new; new = borrow-transfer-2.new; }, from = 1, to = 1, cents = 20
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ 20 known.borrow-transfer.new.b`, at `known.borrow-transfer.new.b` = `0`, `known.borrow-transfer.new.a` = `150`, `known.this-call.lock_limit` = `4294967296`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.p7_transfer.crate.needs use main-transfer-2-requires-goal
+      pub main-transfer-2-requires {𝓁} : main-transfer-2-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-transfer-2-requires known = grind_qf
+
+found 1 error
+INFO: Build succeeded for only 3 of 7 top-level targets
+INFO: Found 4 targets and 3 test targets...
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 178.271s, Critical Path: 1.23s
+INFO: 27 processes: 22 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+//tests/p7_transfer:p7_transfer.baseline_test                   FAILED TO BUILD
+//tests/p7_transfer:p7_transfer_test                            FAILED TO BUILD
+//tests/p7_transfer:p7_transfer_interpreter_test                         PASSED in 0.0s
+
+Executed 1 out of 3 tests: 1 test passes and 2 fail to build.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+step2 exit 1 2026-12-21T01:33:06+00:00

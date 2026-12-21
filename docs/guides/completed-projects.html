@@ -33,7 +33,7 @@ footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
 <main>
 <nav class="top"><a href="../index.html">Docs home</a></nav>
 <h1 id="completed-projects-a-summary-for-beginners">Completed projects: a summary for beginners</h1>
-<p>This page explains the five projects that we completed with Rattle. It assumes that you do not know Rattle or proofs. Each section tells what the project shows, how it uses Rattle, and where it ran.</p>
+<p>This page explains the nine projects that we completed with Rattle. It assumes that you do not know Rattle or proofs. Each section tells what the project shows, how it uses Rattle, and where it ran.</p>
 <table>
 <thead>
 <tr>
@@ -74,6 +74,30 @@ footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
 <td>Laptop, WSL</td>
 <td>Linux 7.0.0 booted on the model, and its output was as expected</td>
 </tr>
+<tr>
+<td>P6</td>
+<td>Build the Rattle compiler</td>
+<td>RunPod CPU Pod</td>
+<td>Stage 4 and stage 5 are equal byte for byte, after 2 h 10 min</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>From Rust to proved, in three steps</td>
+<td>RunPod CPU Pod</td>
+<td>The compiler proved the correct transfer, and refused the buggy one with a counterexample</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>Verified zlib against other libraries</td>
+<td>RunPod CPU Pod</td>
+<td>Verified Rattle compressed 6.5 to 9.3 times faster than zlib 1.3 on 3 files</td>
+</tr>
+<tr>
+<td>P9</td>
+<td>Verified ray tracer gallery</td>
+<td>RunPod CPU Pod</td>
+<td>Our scene rendered. Our scene with z-fighting was refused before the render</td>
+</tr>
 </tbody>
 </table>
 <p>All work uses upstream Rattle commit <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code>. The <a href="showcase-projects.html">project guide</a> lists all 12 projects, with the ones that are not started.</p>
@@ -95,7 +119,7 @@ footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
 <tr>
 <td><strong>Rattle</strong>, the language</td>
 <td>A language like Rust. The compiler builds a program only when every proof is accepted</td>
-<td>Not yet. P6 builds this compiler</td>
+<td>P6 builds the compiler. P7, P8, P9 use it</td>
 </tr>
 <tr>
 <td><strong>AnTT</strong> (say "ant")</td>
@@ -160,7 +184,7 @@ footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
 <tr>
 <td><strong>RunPod</strong></td>
 <td>Rented cloud computers</td>
-<td>Only price reads. We rented nothing. P6 needs it</td>
+<td>P6 to P9. One CPU Pod, 8 vCPUs of an AMD EPYC 9655, 3.08 hours, $1.02. Claude Code controlled it through the RunPod MCP server</td>
 </tr>
 </tbody>
 </table>
@@ -285,7 +309,7 @@ footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
 <li>A run shows that the model can run Linux. It does not show that Linux is correct.</li>
 <li>We did not run the Doom and Python demos. They need host Linux 6.7 or later, and WSL has 6.6.87.2.</li>
 </ul>
-<h2 id="what-the-five-projects-show-together">What the five projects show together</h2>
+<h2 id="what-the-projects-show-together">What the projects show together</h2>
 <table>
 <thead>
 <tr>
@@ -310,9 +334,22 @@ footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
 <td>P12</td>
 <td>Nothing is proved. The run is a test of the model</td>
 </tr>
+<tr>
+<td>P7, P8, P9</td>
+<td>The compiler <code>build/rattle</code>, which links AnTT and musl, and the contracts. The recheck removes the compiler for one program</td>
+</tr>
 </tbody>
 </table>
-<p>None of these projects used the Rattle compiler, because it needs a 4 to 6 hour build with 32 GiB of memory. P6 builds it, and P7 to P9 use it. See the <a href="showcase-projects.html">project guide</a>.</p>
+<h2 id="p6-to-p9-the-rattle-compiler-on-runpod">P6 to P9: the Rattle compiler on RunPod</h2>
+<p>The first five projects did not use the Rattle compiler, because its build needs 32 GiB of memory. The laptop gives WSL only 15 GB. So we rented a CPU computer from RunPod for 3.08 hours, for $1.02 in total.</p>
+<ul>
+<li><strong>P6</strong> built the compiler from its source. The compiler compiled itself, and the last two builds were equal byte for byte. No theorem covers the compiler itself.</li>
+<li><strong>P7</strong> wrote a money transfer in plain Rattle, with the contract "the total does not change". The compiler proved it. With the P1 bug in the body, the compiler refused to build it, and gave the input that breaks the contract: a transfer of 1 from an account with 1 to the same account gives 2. Unlike P1, this proof is about the code that runs.</li>
+<li><strong>P8</strong> timed the verified zlib program against zlib 1.3 and libdeflate 1.19. On our three files at level 6, Rattle compressed 6.5 to 9.3 times faster than zlib and 2.0 to 5.1 times faster than libdeflate.</li>
+<li><strong>P9</strong> rendered pictures with the verified ray tracer. Its proved scene checker refused our scene with two faces in the same place.</li>
+<li><strong>The backend recheck</strong> checked the upstream <code>cat</code> program again with AnTT alone, so the compiler is not trusted for that program.</li>
+</ul>
+<p>The <a href="runpod-results.html">RunPod results page</a> gives all numbers, the limits, the further experiments, and how Claude Code controlled the Pod. See the <a href="showcase-projects.html">project guide</a> for the projects that are not started.</p>
 <footer>Generated from <code>guides/completed-projects.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
 </main>
 </body>

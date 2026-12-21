@@ -1,0 +1,18 @@
+--- /r/p7/main-fixed.rt	2026-12-21 01:35:53.196380465 +0000
++++ /r/p7/main-buggy.rt	2026-12-21 01:35:53.205380587 +0000
+@@ -14,10 +14,11 @@
+     requires { bank.old.a + bank.old.b < 18446744073709551616 }
+     ensures { bank.new.a + bank.new.b ≡ bank.old.a + bank.old.b }
+ {
+-    // Take the money out first.
+-    if from == 0 { bank.a = bank.a - cents; } else { bank.b = bank.b - cents; }
+-    // Then read the target balance again, after the write.
+-    if to == 0 { bank.a = bank.a + cents; } else { bank.b = bank.b + cents; }
++    // P1's bug: read both balances before either write.
++    let source = if from == 0 { bank.a } else { bank.b };
++    let target = if to == 0 { bank.a } else { bank.b };
++    if from == 0 { bank.a = source - cents; } else { bank.b = source - cents; }
++    if to == 0 { bank.a = target + cents; } else { bank.b = target + cents; }
+ }
+ 
+ #[total]

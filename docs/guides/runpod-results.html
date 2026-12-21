@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>RunPod results: P6, P7, P8, P9 and the backend recheck</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #cbd5e1; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+nav.top { font-size: 14px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+h1, h2, h3, h4 { color: #e2e8f0; line-height: 1.3; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-top: 2em; }
+a { color: #2dd4bf; }
+a:hover { color: #fb923c; }
+strong { color: #e2e8f0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: #1e293b; color: #fb923c; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; color: #e2e8f0; padding: 0; overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid #334155; padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #1e293b; color: #e2e8f0; }
+tr:nth-child(even) td { background: #131c31; }
+blockquote { margin: 1em 0; padding: 8px 16px; background: #1e293b; border-left: 4px solid #fb923c; border-radius: 0 8px 8px 0; color: #cbd5e1; }
+hr { border: 0; border-top: 1px solid #334155; margin: 2em 0; }
+footer { margin-top: 48px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="../index.html">Docs home</a></nav>
+<h1 id="runpod-results-p6-p7-p8-p9-and-the-backend-recheck">RunPod results: P6, P7, P8, P9 and the backend recheck</h1>
+<p>This page gives the results of the five Rattle runs on one rented RunPod computer on 2026-12-20 and 2026-12-21 (UTC). It tells how each run uses Rattle, what the run cost, and how Claude Code controlled the computer. It then compares each result with what we expected.</p>
+<p>All work uses upstream Rattle commit <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code>. The logs, scripts, code and hashes are in <a href="https://github.com/az9713/rattle-demos/tree/main/examples/runpod-results"><code>examples/runpod-results</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Run</th>
+<th>Result</th>
+<th>Wall time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P6</td>
+<td>Build the Rattle compiler from source</td>
+<td>PASS. Stage 4 and stage 5 are equal byte for byte</td>
+<td>2 h 9 min 34 s</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>From Rust to proved, in three steps</td>
+<td>PASS. The correct transfer is proved. The buggy transfer is refused, with a counterexample</td>
+<td>About 27 min, all steps</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>Verified zlib against other libraries</td>
+<td>PASS. All round trips are correct. Rattle compresses 6.5 to 9.3 times faster than zlib 1.3 on our files</td>
+<td>71 s of builds, 37 s of timing</td>
+</tr>
+<tr>
+<td>P9</td>
+<td>Verified ray tracer gallery</td>
+<td>PASS. Our scene renders. Our scene with z-fighting is refused before the render</td>
+<td>28 s build, 2 min 41 s of renders</td>
+</tr>
+<tr>
+<td>Recheck</td>
+<td>Check the backend's proof again with AnTT alone</td>
+<td>PASS for the upstream <code>cat</code> claim. The full <code>verified</code> recheck was not run</td>
+<td>2 min 3 s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total cost: $1.02 for 3 h 4 min 40 s of billed time.</strong></p>
+<h2 id="the-computer">The computer</h2>
+<h3 id="what-we-rented">What we rented</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Provider</td>
+<td>RunPod, Secure Cloud, data center US-NC-1</td>
+</tr>
+<tr>
+<td>Pod type</td>
+<td><code>cpu3g</code>, a CPU Pod. No GPU, because Rattle and AnTT do not use one</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>AMD EPYC 9655 96-Core Processor (Zen 5). The Pod gets <strong>8 vCPUs</strong> of it</td>
+</tr>
+<tr>
+<td>AVX-512</td>
+<td>Yes: <code>avx512f</code>, <code>avx512_vbmi2</code>, <code>avx512_vnni</code>, <code>avx512_vpopcntdq</code> and others. The zlib <code>assembly</code> variant needs the last three</td>
+</tr>
+<tr>
+<td>Memory limit</td>
+<td>32,000,000,000 bytes (29.8 GiB). This is less than the 32 GiB that upstream gives for the build</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>80 GB container disk. <strong>No volume disk</strong>, so nothing costs money after the delete</td>
+</tr>
+<tr>
+<td>Operating system</td>
+<td>Image <code>ubuntu:24.04</code>, host kernel 6.8.0-147-generic</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>$0.32 per hour ($0.040 for each vCPU-hour)</td>
+</tr>
+</tbody>
+</table>
+<p>The full CPU flags are in <a href="https://github.com/az9713/rattle-demos/blob/main/examples/runpod-results/pod.txt"><code>pod.txt</code></a>.</p>
+<h3 id="why-8-vcpus-and-not-16">Why 8 vCPUs and not 16</h3>
+<p>The 16 vCPU Pod costs $0.64 per hour and has 64 GB. We started with 8 vCPUs at half the price. The plan was to change to 16 vCPUs only if the build failed from lack of memory. The highest memory use of the build was 21,331,300,352 bytes (21.3 GB), so the 8 vCPU Pod was sufficient.</p>
+<h3 id="the-cost">The cost</h3>
+<p>Data from <code>list-pod-billing</code> for Pod <code>06oyay9n06d7gj</code>, in buckets of one hour:</p>
+<table>
+<thead>
+<tr>
+<th>Hour (UTC)</th>
+<th>Billed time</th>
+<th>CPU</th>
+<th>Disk (80 GB)</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>23:00 to 00:00</td>
+<td>3,218,809 ms</td>
+<td>$0.2861</td>
+<td>$0.0102</td>
+<td>$0.2963</td>
+</tr>
+<tr>
+<td>00:00 to 01:00</td>
+<td>3,601,451 ms</td>
+<td>$0.3201</td>
+<td>$0.0111</td>
+<td>$0.3312</td>
+</tr>
+<tr>
+<td>01:00 to 02:00</td>
+<td>3,596,073 ms</td>
+<td>$0.3197</td>
+<td>$0.0111</td>
+<td>$0.3308</td>
+</tr>
+<tr>
+<td>02:00 to 03:00</td>
+<td>663,364 ms</td>
+<td>$0.0590</td>
+<td>$0.0019</td>
+<td>$0.0608</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>11,079,697 ms (3.08 h)</strong></td>
+<td><strong>$0.9849</strong></td>
+<td><strong>$0.0343</strong></td>
+<td><strong>$1.0191</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The RunPod balance was $12.57 before the Pod and $11.53 after it.</p>
+<blockquote>
+<p><strong>Note:</strong> A billing read soon after the delete showed only two buckets: 2.06 h and $0.68. RunPod adds the buckets some time after each hour. Wait one or two hours after a delete before you read the final cost.</p>
+</blockquote>
+<h3 id="the-timeline">The timeline</h3>
+<table>
+<thead>
+<tr>
+<th>Time (UTC)</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>23:02:03</td>
+<td>Pod created</td>
+</tr>
+<tr>
+<td>23:02 to 23:03</td>
+<td>Setup: Ubuntu packages, Rattle clone at <code>3237c14</code>, rustup, Bazelisk 1.25.0</td>
+</tr>
+<tr>
+<td>23:03:10 to 01:12:53</td>
+<td>P6, the compiler build</td>
+</tr>
+<tr>
+<td>01:13 to 01:40</td>
+<td>P7, all steps</td>
+</tr>
+<tr>
+<td>01:41:23 to 01:42:34</td>
+<td>P8, builds of the two zlib variants</td>
+</tr>
+<tr>
+<td>01:42:49 to 01:43:17</td>
+<td>P9, build of the ray tracer</td>
+</tr>
+<tr>
+<td>01:43:24 to 01:44:01</td>
+<td>P8, the timing runs</td>
+</tr>
+<tr>
+<td>01:46 to 01:53:25</td>
+<td>P9, the renders</td>
+</tr>
+<tr>
+<td>01:54 to 01:58:10</td>
+<td>The backend recheck (the first try failed at 01:54:14, see below)</td>
+</tr>
+<tr>
+<td>01:58 to 02:07</td>
+<td>Download of the results, and a hash check of each file</td>
+</tr>
+<tr>
+<td>02:07</td>
+<td>Pod deleted</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-claude-code-and-runpod-worked-together">How Claude Code and RunPod worked together</h2>
+<p>No person typed a command on the Pod. An agent in Claude Code, on a Windows laptop, did all the work through the <strong>RunPod MCP server</strong>. This section shows each part of that connection.</p>
+<h3 id="the-connection">The connection</h3>
+<pre><code>Claude Code (laptop)
+   │  MCP tool call, for example exec-pod {podId, command: [...]}
+   ▼
+RunPod MCP server (from the RunPod plugin for Claude Code)
+   │  HTTPS request to the RunPod REST API v2, with the account's API key
+   ▼
+RunPod: creates the Pod, runs the command in its container, returns stdout, stderr and the exit code
+</code></pre>
+<ul>
+<li><strong>MCP</strong> (Model Context Protocol) is the protocol that Claude Code uses to call tools in other programs. The RunPod plugin adds a server with tools such as <code>create-pod</code>, <code>exec-pod</code>, <code>list-pods</code>, <code>list-pod-billing</code>, <code>get-balance</code> and <code>delete-pod</code>.</li>
+<li>The API key is in the plugin configuration. It is not in the conversation, and the agent never saw it.</li>
+<li>There was <strong>no SSH</strong> and no open terminal. Each action was one tool call, with one answer.</li>
+</ul>
+<h3 id="the-tools-that-we-used">The tools that we used</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it did here</th>
+<th>Number of calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catalog reads</td>
+<td>CPU types and prices, before the create</td>
+<td>A few</td>
+</tr>
+<tr>
+<td><code>create-pod</code></td>
+<td>Made the Pod, after the user wrote "go P6 P7 P8 P9"</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>exec-pod</code></td>
+<td>Ran one command in the Pod</td>
+<td>About 150</td>
+</tr>
+<tr>
+<td><code>get-pod</code>, <code>list-pods</code></td>
+<td>Pod state. After the delete, a check that no Rattle Pod was left</td>
+<td>A few</td>
+</tr>
+<tr>
+<td><code>list-pod-billing</code>, <code>get-balance</code></td>
+<td>The cost and the balance</td>
+<td>A few</td>
+</tr>
+<tr>
+<td><code>delete-pod</code></td>
+<td>Deleted the Pod. The answer was HTTP 204</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-limits-of-exec-pod-and-how-we-worked-with-them">The limits of <code>exec-pod</code>, and how we worked with them</h3>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Effect</th>
+<th>What we did</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The command is a list of arguments, with no shell</td>
+<td>Pipes, <code>&gt;</code>, <code>&amp;&amp;</code> and <code>*</code> do not work</td>
+<td>We put each command in <code>sh -c "..."</code></td>
+</tr>
+<tr>
+<td>A call waits at most 25 seconds</td>
+<td>A build of 2 hours cannot run inside one call</td>
+<td>We started each long job in the background with <code>nohup script &gt; log 2&gt;&amp;1 &amp;</code>. The call returned at once. Later calls read the log with <code>tail</code> and <code>grep</code></td>
+</tr>
+<tr>
+<td>stdout is cut at 1 MiB</td>
+<td>A large file cannot come back in one answer</td>
+<td>See "How the files came back" below</td>
+</tr>
+<tr>
+<td>No file transfer</td>
+<td>No tool sends a file to the Pod or gets a file from it</td>
+<td>Scripts went up as text inside an <code>exec-pod</code> command. Files came back as base64 text</td>
+</tr>
+</tbody>
+</table>
+<p>Each job script wrote a marker line at its end, for example <code>P6_DONE</code> or <code>RECHECK_DONE</code>, and the exit status of the main command. A poll looked for that marker. Example, from <a href="https://github.com/az9713/rattle-demos/blob/main/examples/runpod-results/p6/p6.sh"><code>p6/p6.sh</code></a>:</p>
+<pre><code class="language-bash">/usr/bin/time -v -o /r/p6/bootstrap.time ./bootstrap.sh &gt; /r/p6/build.log 2&gt;&amp;1
+s=$?
+echo &quot;bootstrap exit $s at $(date -Is)&quot;
+</code></pre>
+<p>The script also logged the memory of the container (the cgroup peak) once a minute, in <code>p6/mem.log</code>. With that log, we could stop the build in time if it came near the memory limit.</p>
+<h3 id="how-the-files-came-back">How the files came back</h3>
+<ol>
+<li>On the Pod, <code>tar czf</code> put the results into one archive: <code>out.tgz</code> (838,580 bytes), and later <code>out2.tgz</code> (1,485,329 bytes).</li>
+<li><code>split -b 560000</code> cut each archive into parts of 560,000 bytes. A part is 746,667 characters in base64, so it fits under the 1 MiB limit.</li>
+<li>One <code>exec-pod</code> call ran <code>base64 -w0</code> on one part.</li>
+<li>Claude Code saves a large tool answer to a file in the session's <code>tool-results</code> folder. It does not put the answer into the model's context. So the base64 text did not use the model's context.</li>
+<li>A Python script on the laptop read those files, decoded the base64, and joined the parts.</li>
+<li>The SHA-256 of each joined archive was compared with <code>sha256sum</code> on the Pod: <code>9f3b7380…</code> and <code>0ef1ade4…</code>. Both were equal.</li>
+<li>After the unpack, <code>sha256sum -c</code> checked each file against a list made on the Pod: 83 files OK and 32 files OK.</li>
+</ol>
+<p>Only after step 7 did the agent delete the Pod.</p>
+<h3 id="safety-and-money-controls">Safety and money controls</h3>
+<ul>
+<li><strong>Approval.</strong> The agent showed the plan and the price first. It created the Pod only after the user's "go". It changed only the Pod that it had created. A second Pod on the account, from another project, was not touched.</li>
+<li><strong>A self-stop.</strong> The main process of the container was <code>sleep 86400</code>, with restart policy <code>NEVER</code> and <code>terminateOnExit: true</code>. So the Pod was set to stop itself after 24 hours, which limited the worst cost to $7.68. We did not test this, because we deleted the Pod after 3 hours.</li>
+<li><strong>Progress.</strong> A background <code>sleep 3500</code> command woke the agent about once an hour for a status report. A temporary Claude Code mod showed the elapsed time and the cost above the prompt.</li>
+</ul>
+<h3 id="problems-that-we-found-and-fixed">Problems that we found and fixed</h3>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recheck try 1 failed: <code>env: 'cargo': No such file or directory</code>, exit 127</td>
+<td>The job did not load the Rust environment</td>
+<td>Add <code>. $HOME/.cargo/env</code> to the script</td>
+</tr>
+<tr>
+<td>Upstream <code>caches.sh</code> gave only part of the cache list</td>
+<td><code>ls -d ... compiler/*logic</code> has no match on a fresh tree, and <code>set -euo pipefail</code> stops the script</td>
+<td>Use a copy with <code>\|\| :</code> after that <code>ls</code> (<a href="https://github.com/az9713/rattle-demos/blob/main/examples/runpod-results/recheck/caches.sh"><code>recheck/caches.sh</code></a>)</td>
+</tr>
+<tr>
+<td>P7 first try: the build of <code>main</code> failed</td>
+<td>See P7 below</td>
+<td>Change <code>main</code> to one transfer</td>
+</tr>
+</tbody>
+</table>
+<h2 id="p6-build-the-rattle-compiler">P6: Build the Rattle compiler</h2>
+<h3 id="what-it-does-and-how-it-uses-rattle">What it does, and how it uses Rattle</h3>
+<p>The Rattle compiler is written in Rattle. <code>bootstrap.sh</code> builds it in six stages:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Builds AnTT, the proof checker, with Cargo (9 min 19 s)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Uses AnTT to build a first compiler from the compiler's source</td>
+</tr>
+<tr>
+<td>2 to 5</td>
+<td>Each stage builds the compiler again with the compiler of the stage before</td>
+</tr>
+<tr>
+<td>Check</td>
+<td>Compares stage 4 and stage 5</td>
+</tr>
+</tbody>
+</table>
+<p>If stage 4 and stage 5 are equal byte for byte, the compiler gives the same output when it compiles itself. This is a fixed point, and it is a strong test of the build.</p>
+<h3 id="result">Result</h3>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exit status</td>
+<td>0, at 01:12:53 UTC</td>
+</tr>
+<tr>
+<td>Wall time</td>
+<td>2:09:34</td>
+</tr>
+<tr>
+<td>CPU time</td>
+<td>30,375.95 s user + 2,926.36 s system = 9.25 h</td>
+</tr>
+<tr>
+<td>Mean CPU use</td>
+<td>428%, so 4.28 of the 8 vCPUs on average</td>
+</tr>
+<tr>
+<td>Largest process (max RSS)</td>
+<td>7,631,124 KB</td>
+</tr>
+<tr>
+<td>Highest memory of the container</td>
+<td>21,331,300,352 bytes (21.3 GB), at about 01:13</td>
+</tr>
+<tr>
+<td><code>build/rattle</code></td>
+<td>111,869,920 bytes, SHA-256 <code>f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0</code></td>
+</tr>
+<tr>
+<td>Stage 4 against stage 5</td>
+<td><code>diff --recursive --brief</code>: identical. <code>cmp</code>: equal. All three files have the SHA-256 above</td>
+</tr>
+</tbody>
+</table>
+<p>The last line of the build is: <code>Stages 4 and 5 are equal. The compiler is build/rattle, and no theorem covers it.</code> The build also printed that 11 functions are not compiled, for example <code>core::num::_::sqrt</code>. Upstream says that this note is expected.</p>
+<h3 id="do-the-results-meet-the-expectations">Do the results meet the expectations?</h3>
+<p><strong>Yes.</strong> Upstream says: four to six hours on 12 cores with 32 GiB, and the last two builds match byte for byte. We got the match in 2 h 10 min on 8 vCPUs, with 21.3 GB at the highest.</p>
+<p><strong>What it does not show.</strong> The build message says it: no theorem covers the compiler itself. Upstream says that <code>rattle</code> "is not verified since it links AnTT and musl". The match of stage 4 and stage 5 shows a stable build, not a correct compiler. The recheck below is the upstream way to remove the compiler from the trust.</p>
+<h2 id="p7-from-rust-to-proved-in-three-steps">P7: From Rust to proved, in three steps</h2>
+<h3 id="what-it-does-and-how-it-uses-rattle_1">What it does, and how it uses Rattle</h3>
+<p>Rattle has two dialects. In the <strong>Rust dialect</strong> (<code>#![dialect(Rust)]</code>), the code is close to Rust, and the proof covers memory safety only. In <strong>plain Rattle</strong>, a function has a contract: <code>requires</code> (what must be true before the call) and <code>ensures</code> (what the function makes true). For a <code>&amp;mut</code> argument, <code>x.old</code> is the value before the call and <code>x.new</code> is the value after it. The compiler builds the program only when AnTT proves every goal.</p>
+<ol>
+<li><strong>Step 1.</strong> We built the upstream <code>bank</code> program, which is in the Rust dialect. Without proofs (<code>rattle build --unproved</code>), its output matched <code>expected.txt</code>. With proofs, <code>bazel test //tests/first_programs/bank:all</code> passed 3 of 3 tests in 3 min 41 s.</li>
+<li><strong>Step 2.</strong> We wrote a new crate, <code>tests/p7_transfer</code>, in plain Rattle. It has two accounts and a <code>transfer</code> with this contract:</li>
+</ol>
+<pre><code class="language-rattle">#[total]
+fn transfer(bank: &amp;mut Bank, from: u8, to: u8, cents: u64)
+    requires { (from &lt; 2) × (to &lt; 2) }
+    requires { (from ≡ 0 → cents ≤ bank.old.a) × (from ≡ 1 → cents ≤ bank.old.b) }
+    requires { bank.old.a + bank.old.b &lt; 18446744073709551616 }
+    ensures { bank.new.a + bank.new.b ≡ bank.old.a + bank.old.b }
+{
+    // Take the money out first.
+    if from == 0 { bank.a = bank.a - cents; } else { bank.b = bank.b - cents; }
+    // Then read the target balance again, after the write.
+    if to == 0 { bank.a = bank.a + cents; } else { bank.b = bank.b + cents; }
+}
+</code></pre>
+<pre><code> The `ensures` line says: the total does not change. The proof uses the default tactic `auto`. The build passed 3 of 3 tests. The build log has no axiom line, so the proof uses no axiom.
+</code></pre>
+<ol start="3">
+<li><strong>Step 3.</strong> We put the bug from P1 into the body: read both balances first, then write both (<a href="https://github.com/az9713/rattle-demos/blob/main/examples/runpod-results/p7/bug.diff"><code>bug.diff</code></a>). The build failed with exit status 1 and 3 open goals.</li>
+</ol>
+<h3 id="the-open-goals-of-the-buggy-version">The open goals of the buggy version</h3>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>What it says</th>
+<th>Counterexample that AnTT found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>returns</code></td>
+<td>The total does not change</td>
+<td><code>from</code> = 0, <code>to</code> = 0, old <code>a</code> = 1, <code>cents</code> = 1, new <code>a</code> = 2. A transfer to the same account creates money</td>
+</tr>
+<tr>
+<td><code>overflow_add-a</code></td>
+<td><code>target + cents</code> fits in 64 bits</td>
+<td><code>a</code> = <code>cents</code> = 9,223,372,036,854,775,808 (2^63), with <code>from</code> = <code>to</code> = 0</td>
+</tr>
+<tr>
+<td><code>overflow_add-b</code></td>
+<td>The same for account <code>b</code></td>
+<td>The same values, for account <code>b</code></td>
+</tr>
+</tbody>
+</table>
+<p>The two overflow goals are a second effect of the same bug. The buggy code reads <code>target</code> before it subtracts <code>cents</code>, so <code>target + cents</code> can be 2^64. The correct code reads the balance after the subtraction, so the sum is at most the old total, which <code>requires</code> keeps below 2^64.</p>
+<p>The full message is in <a href="https://github.com/az9713/rattle-demos/blob/main/examples/runpod-results/p7/open-goal.txt"><code>open-goal.txt</code></a>.</p>
+<h3 id="more-receipts">More receipts</h3>
+<ul>
+<li><strong>Run time of the bug.</strong> We built the buggy body with <code>--unproved</code> and ran it. <code>main</code> starts with 100 and 50 and moves 30 from <code>a</code> to <code>a</code>. The exit status was 180 (100 + 30 + 50). The correct program gives 150.</li>
+<li><strong>Empty caches.</strong> We built the correct version again with an empty Bazel output base, so with no saved proof results. It passed in 3 min 45 s. The program has the same SHA-256 as before: <code>abdb448eeb709658c4136aea1323bdbde214de89964df3c8819dce7789060927</code>.</li>
+<li><strong>First try of step 2.</strong> Our first <code>main</code> called <code>transfer</code> two times. The build refused <code>main</code>: after the first call, <code>main</code> knows only the <code>ensures</code> of <code>transfer</code>, so only the total, not each balance. So it could not prove the <code>requires</code> of the second call (<code>cents ≤ bank.old.b</code>). We changed <code>main</code> to one transfer. A stronger <code>ensures</code> that gives each balance would also fix it.</li>
+</ul>
+<h3 id="do-the-results-meet-the-expectations_1">Do the results meet the expectations?</h3>
+<p><strong>Yes.</strong> P1 proved a separate AnTT model of a Python function. P7 proves the Rattle code that runs. The bug is not found by a person who reads a model. The compiler refuses to build the code, and gives the input that breaks the contract.</p>
+<p><strong>Differences from the plan.</strong></p>
+<ul>
+<li>We used a <code>struct</code> with two accounts, not the <code>Vec</code> of accounts of the upstream <code>bank</code> program. With two accounts, the contract is short. A contract for a list of accounts needs a sum over the list.</li>
+<li>The <code>ensures</code> gives only the total. This is why <code>main</code> could not do two transfers.</li>
+</ul>
+<p><strong>Further experiments.</strong></p>
+<ol>
+<li>Write <code>transfer</code> for a <code>Vec</code> of accounts, with a contract on the sum of the list.</li>
+<li>Add an <code>ensures</code> for each balance, and let <code>main</code> do several transfers.</li>
+<li>Run <code>antt report</code> on the proof, to list the trust items, not only to search the log for axioms.</li>
+</ol>
+<h2 id="p8-verified-zlib-against-other-libraries">P8: Verified zlib against other libraries</h2>
+<h3 id="what-it-does-and-how-it-uses-rattle_2">What it does, and how it uses Rattle</h3>
+<p>The zlib example in Rattle compresses and decompresses data in the zlib format (RFC 1950 and RFC 1951). Its theorem says that the program agrees with a small specification of the format. This theorem covers the executable, also its inline assembly. Upstream has three variants that prove the same theorem: <code>lean-zip</code>, <code>faster</code>, and <code>assembly</code>. The <code>assembly</code> variant adds six AVX-512 kernels, and each kernel has its own proof.</p>
+<p>We built two variants:</p>
+<pre><code class="language-bash">bazel build //examples/zlib:programs --define=variant=faster     # 42.12 s
+bazel build //examples/zlib:programs --define=variant=assembly   # 28.79 s
+</code></pre>
+<p>Both passed <code>echo hello | compress | decompress</code>.</p>
+<h3 id="how-we-measured">How we measured</h3>
+<ul>
+<li><strong>Files.</strong> <code>text.md</code>: all Markdown files of the Rattle source, 6,151,849 bytes. <code>binary.bin</code>: the first 20,000,000 bytes of <code>build/rattle</code>. <code>random.bin</code>: 10,000,000 random bytes. Their hashes are in <a href="https://github.com/az9713/rattle-demos/blob/main/examples/runpod-results/p8/files.sha256"><code>p8/files.sha256</code></a>.</li>
+<li><strong>Others.</strong> zlib 1.3 and libdeflate 1.19 from Ubuntu, through two small C programs (<a href="https://github.com/az9713/rattle-demos/tree/main/examples/runpod-results/p8/drivers"><code>p8/drivers</code></a>). All programs write the zlib format at level 6. Python's <code>zlib</code> was timed inside Python with <code>timeit</code>.</li>
+<li><strong>Timing.</strong> <code>hyperfine -N</code>, 2 warm-up runs, then 10 runs. The time is for the whole process: start, read stdin, work, write stdout.</li>
+<li><strong>Check.</strong> Each output was decompressed and compared with <code>cmp</code>. All round trips were correct.</li>
+</ul>
+<h3 id="results-compression-level-6-milliseconds-10-runs">Results: compression, level 6 (milliseconds, 10 runs)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>rattle-faster</th>
+<th>rattle-assembly</th>
+<th>zlib 1.3</th>
+<th>libdeflate 1.19</th>
+<th>Python zlib (in-process)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>text.md</td>
+<td>31.4 to 32.8</td>
+<td>23.1 to 26.0</td>
+<td>207.1 to 209.3</td>
+<td>69.5 to 75.1</td>
+<td>203.1 to 204.7</td>
+</tr>
+<tr>
+<td>binary.bin</td>
+<td>98.9 to 105.5</td>
+<td>80.5 to 81.6</td>
+<td>654.8 to 661.8</td>
+<td>203.5 to 205.6</td>
+<td>648.3 to 652.7</td>
+</tr>
+<tr>
+<td>random.bin</td>
+<td>16.5 to 18.8</td>
+<td>15.9 to 18.5</td>
+<td>153.6 to 159.3</td>
+<td>83.5 to 85.0</td>
+<td>149.1 to 151.9</td>
+</tr>
+</tbody>
+</table>
+<h3 id="results-decompression-milliseconds-10-runs">Results: decompression (milliseconds, 10 runs)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>rattle-faster</th>
+<th>rattle-assembly</th>
+<th>zlib 1.3</th>
+<th>libdeflate 1.19</th>
+<th>Python zlib (in-process)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>text.md</td>
+<td>4.4 to 8.8</td>
+<td>4.3 to 7.2</td>
+<td>16.3 to 18.2</td>
+<td>6.9 to 8.1</td>
+<td>16.4 to 17.5</td>
+</tr>
+<tr>
+<td>binary.bin</td>
+<td>20.7 to 22.8</td>
+<td>20.1 to 22.1</td>
+<td>66.4 to 68.8</td>
+<td>30.8 to 34.8</td>
+<td>66.3 to 69.0</td>
+</tr>
+<tr>
+<td>random.bin</td>
+<td>3.6 to 4.4</td>
+<td>3.5 to 5.4</td>
+<td>6.6 to 8.0</td>
+<td>4.4 to 5.3</td>
+<td>5.6 to 5.8</td>
+</tr>
+</tbody>
+</table>
+<h3 id="results-compressed-size-bytes">Results: compressed size (bytes)</h3>
+<table>
+<thead>
+<tr>
+<th>File (input size)</th>
+<th>rattle-faster</th>
+<th>rattle-assembly</th>
+<th>zlib 1.3 and Python</th>
+<th>libdeflate 1.19</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>text.md (6,151,849)</td>
+<td>2,044,476</td>
+<td><strong>2,042,318</strong></td>
+<td>2,064,288</td>
+<td>2,064,875</td>
+</tr>
+<tr>
+<td>binary.bin (20,000,000)</td>
+<td>8,792,068</td>
+<td>8,813,531</td>
+<td>8,828,709</td>
+<td><strong>8,782,364</strong></td>
+</tr>
+<tr>
+<td>random.bin (10,000,000)</td>
+<td><strong>10,000,771</strong></td>
+<td><strong>10,000,771</strong></td>
+<td>10,003,061</td>
+<td>10,000,841</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ratios-of-the-mean-times">Ratios of the mean times</h3>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>text.md</th>
+<th>binary.bin</th>
+<th>random.bin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compression: zlib time / rattle-faster time</td>
+<td>6.5</td>
+<td>6.6</td>
+<td>8.8</td>
+</tr>
+<tr>
+<td>Compression: zlib time / rattle-assembly time</td>
+<td>8.8</td>
+<td>8.1</td>
+<td>9.3</td>
+</tr>
+<tr>
+<td>Compression: libdeflate time / rattle-faster time</td>
+<td>2.2</td>
+<td>2.0</td>
+<td>4.8</td>
+</tr>
+<tr>
+<td>Compression: libdeflate time / rattle-assembly time</td>
+<td>3.0</td>
+<td>2.5</td>
+<td>5.1</td>
+</tr>
+<tr>
+<td>Decompression: zlib time / rattle-faster time</td>
+<td>3.3</td>
+<td>3.2</td>
+<td>1.8</td>
+</tr>
+<tr>
+<td>Decompression: libdeflate time / rattle-faster time</td>
+<td>1.5</td>
+<td>1.5</td>
+<td>1.2</td>
+</tr>
+</tbody>
+</table>
+<p>On <code>text.md</code>, both Rattle variants also give the smallest output. On <code>binary.bin</code>, libdeflate's output is 9,704 bytes (0.11%) smaller than rattle-faster's.</p>
+<h3 id="avx-512-use">AVX-512 use</h3>
+<p><code>objdump</code> counted 261 instructions on <code>zmm</code> registers (AVX-512) in <code>compress-assembly</code> and in <code>decompress-assembly</code>, and 0 in all other programs. So the <code>assembly</code> programs run only on a CPU with AVX-512. The laptop has no AVX-512. The <code>faster</code> programs ran on the laptop in WSL.</p>
+<h3 id="do-the-results-meet-the-expectations_2">Do the results meet the expectations?</h3>
+<p><strong>Yes, for the claim that we tested.</strong> Upstream says that the verified code "can be aggressively optimized to achieve high performance". On our three files, at level 6, verified Rattle compressed 2.0 to 5.1 times faster than libdeflate and 6.5 to 9.3 times faster than zlib, with a compressed size within 0.4% of the smallest.</p>
+<p><strong>Limits of this test.</strong></p>
+<ul>
+<li>Level 6 is not the same algorithm in each library. Upstream says that the faster algorithm works differently from level 6 on. So compare the time and the size together.</li>
+<li>One level and three files is a small sample. Upstream runs every level of seven libraries on the Silesia and Canterbury files, and plots speed against size.</li>
+<li>The time includes the start of each process. Python inside one process and zlib as a separate process took almost the same time (203.1 to 204.7 ms against 207.1 to 209.3 ms on <code>text.md</code>). So the start costs only a few milliseconds.</li>
+<li>The Pod shares its host with other users. <code>hyperfine</code> printed 4 warnings (outliers, or a slow first run) in the 24 measurements.</li>
+<li>The zlib and libdeflate builds are from Ubuntu. Upstream builds each library with profile-guided optimization.</li>
+</ul>
+<p><strong>Further experiments.</strong></p>
+<ol>
+<li>Run the upstream benchmark (<code>examples/zlib/benchmark</code>) with a small <code>FILES</code> list, on all levels, with zlib-ng, zlib-rs, miniz_oxide and ISA-L.</li>
+<li>Draw the plot of speed against compressed size.</li>
+<li>Repeat on a dedicated machine, and on a CPU without AVX-512, to show the <code>faster</code> variant alone.</li>
+</ol>
+<h2 id="p9-verified-ray-tracer-gallery">P9: Verified ray tracer gallery</h2>
+<h3 id="what-it-does-and-how-it-uses-rattle_3">What it does, and how it uses Rattle</h3>
+<p>The ray tracer has two theorems. First, its specification converges to the rendering equation, the physics of light. Second, the <code>fast</code> renderer gives an image that the specification accepts, for every scene. The crate is marked <code>#![total]</code>, so <code>render</code> is also proved to stop and to never panic.</p>
+<p>The convergence proof needs a scene that is not degenerate. One condition forbids two faces of different materials in the same place, which causes z-fighting. The demo runs a proved checker before each render. The checker accepts a scene only if the scene satisfies the conditions.</p>
+<h3 id="what-we-built">What we built</h3>
+<p>We added one file, <a href="https://github.com/az9713/rattle-demos/blob/main/examples/runpod-results/p9/lab.rs"><code>lab.rs</code></a>, and two scene names to the demo: <code>lab</code> and <code>lab_fight</code>. The scene <code>lab</code> has a floor, a mirror ball, a lamp ball, a red ball and a blue pillar. The scene <code>lab_fight</code> adds a red block and a blue block whose tops are in the same plane, <code>y = 1000</code>, where they overlap. The full change to the upstream tree is <a href="https://github.com/az9713/rattle-demos/blob/main/examples/runpod-results/changes.diff"><code>changes.diff</code></a>: 5 files, 85 lines added.</p>
+<h3 id="results">Results</h3>
+<p><code>lab_fight</code> was refused before the render, with exit status 1:</p>
+<pre><code>the scene is refused: z-fighting between the block from (-6000, 0, 0) to (-4000, 1000, 2000) and the block from (-5000, 0, 0) to (-3000, 1000, 2000)
+</code></pre>
+<p>Renders with <code>demo fast &lt;scene&gt; 1280 720</code>, one at a time:</p>
+<table>
+<thead>
+<tr>
+<th>Scene</th>
+<th>Wall time</th>
+<th>Max RSS</th>
+<th>JPEG size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lab</code> (ours)</td>
+<td>0.45 s</td>
+<td>104,144 KB</td>
+<td>69,563 bytes (PNG)</td>
+</tr>
+<tr>
+<td><code>stairs</code></td>
+<td>1.93 s</td>
+<td>114,276 KB</td>
+<td>113,948 bytes</td>
+</tr>
+<tr>
+<td><code>town</code></td>
+<td>4.08 s</td>
+<td>123,292 KB</td>
+<td>199,295 bytes</td>
+</tr>
+<tr>
+<td><code>room</code></td>
+<td>39.92 s</td>
+<td>1,187,272 KB</td>
+<td>350,897 bytes</td>
+</tr>
+<tr>
+<td><code>hall</code></td>
+<td>1 min 12.05 s</td>
+<td>2,120,952 KB</td>
+<td>386,952 bytes</td>
+</tr>
+<tr>
+<td><code>desk</code></td>
+<td>43.15 s</td>
+<td>918,008 KB</td>
+<td>333,128 bytes</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="The lab scene: a floor, a mirror ball, a lamp ball, a red ball and a blue pillar" src="images/p9/lab.png" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="stairs" src="images/p9/stairs.jpg" /></td>
+<td><img alt="town" src="images/p9/town.jpg" /></td>
+</tr>
+<tr>
+<td><img alt="room" src="images/p9/room.jpg" /></td>
+<td><img alt="hall" src="images/p9/hall.jpg" /></td>
+</tr>
+<tr>
+<td><img alt="desk" src="images/p9/desk.jpg" /></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The demo uses the AVX2 kernel by default: 7,936 <code>ymm</code> instructions and 0 <code>zmm</code> instructions. So it also ran on the laptop in WSL (<code>lab</code>, <code>desk</code>, and the refusal of <code>lab_fight</code>).</p>
+<h3 id="do-the-results-meet-the-expectations_3">Do the results meet the expectations?</h3>
+<p><strong>Yes.</strong> The checker refused the scene with z-fighting, and gave the two blocks. Our correct scene and the five upstream scenes rendered. Upstream reports about 2 minutes on 12 Ice Lake cores for its visualization. Our five scenes took 2 min 41 s together on 8 vCPUs. The two numbers are not a direct comparison, because the upstream figure does not give the scenes and the size.</p>
+<p><strong>What it does not show.</strong> The theorem does not bound the error of one image. It says that the algorithm converges, with a fixed tolerance, four bounces, and 16-bit random numbers.</p>
+<p><strong>Further experiments.</strong></p>
+<ol>
+<li>Build with <code>--define=kernel=avx512</code>, which the Pod CPU supports, and compare the time with the AVX2 kernel.</li>
+<li>Render at 1920x1080, as upstream does, and give the median of three runs.</li>
+<li>Make more scenes that break the other two conditions of a non-degenerate scene, and record each refusal.</li>
+</ol>
+<h2 id="the-backend-recheck">The backend recheck</h2>
+<h3 id="what-it-does-and-how-it-uses-rattle_4">What it does, and how it uses Rattle</h3>
+<p>Normally, the compiler's own binary checks each proof. But P6 showed that no theorem covers the compiler. <code>recheck.sh</code> checks a verdict again with AnTT alone. Then the small proved backend compiles the program again. So the program meets its claim even if the compiler that made the proofs was wrong.</p>
+<p>We ran it on the upstream claim for <code>tests/programs/cat</code>, a small program with an upstream claim:</p>
+<pre><code class="language-bash">RUN_UNDER= JOBS=6 WORK=/r/recheck/work bootstrap/recheck/recheck.sh cat /r/recheck/cat $caches
+</code></pre>
+<h3 id="result_1">Result</h3>
+<ul>
+<li>Output: <code>/r/recheck/cat meets /r/rattle/rattle/bootstrap/recheck/claims/cat.antt</code>. Exit status 0.</li>
+<li>Wall time 2 min 3.48 s. Max RSS 3,597,164 KB.</li>
+<li><code>cat</code> is 32,768 bytes, SHA-256 <code>0080694689a2e473c71d97c4c2d52a2aa159cec38bc2785989688911513be679</code>. <code>echo hello | cat</code> printed <code>hello</code>.</li>
+</ul>
+<h3 id="do-the-results-meet-the-expectations_4">Do the results meet the expectations?</h3>
+<p><strong>Yes, for <code>cat</code>.</strong> The executable meets its claim, and the trust no longer includes the compiler for this program.</p>
+<p><strong>Not done: the <code>verified</code> recheck.</strong> Upstream's full example rechecks <code>verified</code>, a program whose source is proved with all three backends. Upstream says that the last step takes about 35 minutes on 16 cores and 33 GB, or 41 GB with <code>KERNEL=both</code>. Our Pod had 29.8 GiB, so we did not try it. Upstream also says that the recheck "doesn't cover stages 2 to 5", which make the compiler.</p>
+<p><strong>Further experiment.</strong> Rent a 16 vCPU Pod with 64 GB ($0.64 per hour) and run the <code>verified</code> recheck, also with <code>KERNEL=both</code>.</p>
+<h2 id="why-the-runs-took-less-time-and-money-than-the-estimate">Why the runs took less time and money than the estimate</h2>
+<p>Before the runs, we estimated <strong>10 to 16 hours</strong> for P6 and <strong>$4.55 to $6.80</strong> for all runs. The actual figures were <strong>2 h 10 min</strong> for P6 and <strong>$1.02</strong> for all. The cause is in the method of the estimate.</p>
+<h3 id="the-estimate-for-p6">The estimate for P6</h3>
+<p>We took the upstream figure, four to six hours on 12 cores. Then we made two assumptions:</p>
+<ol>
+<li>The time grows in proportion to fewer cores. 12 cores to 8 vCPUs gives 6 to 9 hours.</li>
+<li>A vCPU is one thread of a core, so it is slower than one core. This gave 10 to 16 hours.</li>
+</ol>
+<p>The measurement shows that assumption 1 was wrong for this build. The mean CPU use was 428%. So on average the build used 4.28 of the 8 vCPUs, and more vCPUs would not have made it much faster. The build took 9.25 CPU-hours in total. The wall time is set by the long parts of the build that run on one or a few threads. For those parts, the speed of one thread is what matters, not the number of cores.</p>
+<p>The speed of one thread is a probable cause of the rest of the difference. The EPYC 9655 is a Zen 5 server CPU. Upstream does not name the machine for its four to six hours, so we cannot compare the two CPUs. Upstream's own zlib benchmark uses a Zen 5 CPU and its ray tracer benchmark uses an Ice Lake CPU, which is older.</p>
+<h3 id="the-estimate-for-p7-p8-and-p9">The estimate for P7, P8 and P9</h3>
+<p>We estimated some hours for each. The actual time was about 41 minutes for all three and the recheck (01:13 to 01:58), for these reasons:</p>
+<ul>
+<li><strong>P7.</strong> The proofs of a small program are fast. The full proved build with empty caches took 3 min 45 s.</li>
+<li><strong>P8.</strong> We did not run the upstream benchmark, which takes about 35 hours of one core. We timed 3 files at one level. The timing took 37 s.</li>
+<li><strong>P9.</strong> We rendered at 1280x720, not at a larger size. The six renders took 2 min 42 s.</li>
+</ul>
+<h3 id="the-price">The price</h3>
+<ul>
+<li>We used 8 vCPUs at $0.32 per hour, not 16 vCPUs at $0.64 to $0.736 per hour.</li>
+<li>We had no volume disk. The 80 GB container disk cost $0.034 in total.</li>
+<li>We ran each job directly after the one before, and deleted the Pod 9 minutes after the last job. The 24-hour limit of $7.68 was never near.</li>
+</ul>
+<h2 id="evidence-for-this-page">Evidence for this page</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence in <a href="https://github.com/az9713/rattle-demos/tree/main/examples/runpod-results"><code>examples/runpod-results</code></a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod CPU, memory, disk, kernel</td>
+<td><code>pod.txt</code></td>
+</tr>
+<tr>
+<td>Setup commands</td>
+<td><code>scripts/setup.sh</code>, <code>scripts/setup.log</code></td>
+</tr>
+<tr>
+<td>P6 time, memory, hashes, stage match</td>
+<td><code>p6/bootstrap.time</code>, <code>p6/mem.log</code>, <code>p6/rattle.sha256</code>, <code>p6/stage4-stage5.txt</code>, <code>p6/build.log</code></td>
+</tr>
+<tr>
+<td>P7 code, logs, open goals</td>
+<td><code>p7/src/</code>, <code>p7/main-fixed.rt</code>, <code>p7/main-buggy.rt</code>, <code>p7/bug.diff</code>, <code>p7/*.log</code>, <code>p7/open-goal.txt</code></td>
+</tr>
+<tr>
+<td>P8 scripts and timings</td>
+<td><code>p8/build.sh</code>, <code>p8/bench.sh</code>, <code>p8/bench.log</code>, <code>p8/json/</code></td>
+</tr>
+<tr>
+<td>P9 scene, logs, times</td>
+<td><code>p9/lab.rs</code>, <code>p9/scenes.sh</code>, <code>p9/*.time</code>, <code>p9/lab_fight.err</code></td>
+</tr>
+<tr>
+<td>Recheck</td>
+<td><code>recheck/run.sh</code>, <code>recheck/run.log</code>, <code>recheck/recheck.time</code></td>
+</tr>
+<tr>
+<td>AVX-512 counts</td>
+<td><code>avx512.txt</code>, <code>avx512-2.txt</code></td>
+</tr>
+<tr>
+<td>Commands with no script</td>
+<td><code>scripts/inline-commands.md</code></td>
+</tr>
+<tr>
+<td>Cost</td>
+<td><code>list-pod-billing</code> and <code>get-balance</code>, read on 2026-12-21</td>
+</tr>
+</tbody>
+</table>
+<p>The compiled programs are not in the repository. <code>hashes.txt</code> and <code>hashes2.txt</code> list their SHA-256 values, so those lines fail in a <code>sha256sum -c</code> of the repository copy.</p>
+<footer>Generated from <code>guides/runpod-results.md</code>. Edit the Markdown file, then run <code>md_to_html.py</code> again.</footer>
+</main>
+</body>
+</html>

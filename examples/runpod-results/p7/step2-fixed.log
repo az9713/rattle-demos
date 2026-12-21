@@ -1,0 +1,20 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 7 targets (0 packages loaded, 0 targets configured)
+Analyzing: 7 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 7 targets (0 packages loaded, 0 targets configured).
+[26 / 35] 1 / 3 tests; Checking the theorem of //tests/p7_transfer:p7_transfer; 1s processwrapper-sandbox ... (2 actions, 1 running)
+[28 / 35] 1 / 3 tests; Checking the verdict of //tests/p7_transfer:p7_transfer; 1s processwrapper-sandbox ... (2 actions, 1 running)
+INFO: Found 4 targets and 3 test targets...
+INFO: Elapsed time: 3.177s, Critical Path: 2.98s
+INFO: 19 processes: 6 internal, 16 processwrapper-sandbox.
+INFO: Build completed successfully, 19 total actions
+//tests/p7_transfer:p7_transfer.baseline_test                            PASSED in 0.0s
+//tests/p7_transfer:p7_transfer_interpreter_test                         PASSED in 0.1s
+//tests/p7_transfer:p7_transfer_test                                     PASSED in 0.0s
+
+Executed 3 out of 3 tests: 3 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+step2 exit 0 2026-12-21T01:35:42+00:00

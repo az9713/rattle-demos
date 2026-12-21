@@ -142,6 +142,8 @@ Catalog prices on 2026-12-19, for a CPU Pod:
 
 **Cost estimate.** 4 to 6 hours at $0.736 per hour is $2.94 to $4.42. This assumes that 16 vCPUs are as fast as the 12 cores that upstream used. A vCPU is often one thread and not one core, so the time can be longer.
 
+**Status: done on 2026-12-20.** On an 8 vCPU `cpu3g` Pod (AMD EPYC 9655, 29.8 GiB), the build took 2 h 9 min 34 s and at most 21.3 GB. Stage 4 and stage 5 were equal. See [RunPod results](runpod-results.md).
+
 **After the build.** Upstream says that you need 16 GiB of memory to use the compiler. The compiler is statically linked, so a copy can possibly run in WSL. We did not test this. WSL must get more than its current 15 GB first.
 
 ### P7: From Rust to proved, in three steps
@@ -156,6 +158,8 @@ Catalog prices on 2026-12-19, for a CPU Pod:
 
 The proof in this project is about the code that runs. The proof in P1 is about a separate model.
 
+**Status: done on 2026-12-21.** The correct transfer is proved. The buggy transfer gives 3 open goals and a counterexample. See [RunPod results](runpod-results.md).
+
 ### P8: Verified zlib against other libraries
 
 **What it shows.** Verified code can compete on speed.
@@ -168,6 +172,8 @@ The proof in this project is about the code that runs. The proof in P1 is about 
 - The `assembly` variant needs AVX-512 with VBMI2, VNNI, and VPOPCNTDQ.
 - A shared Pod gives timings that vary. Repeat each measurement, and report the range.
 
+**Status: done on 2026-12-21, on 3 files at level 6.** The full upstream benchmark was not run. See [RunPod results](runpod-results.md).
+
 ### P9: Verified ray tracer gallery
 
 **What it shows.** A picture whose renderer has a proof that starts from the physics.
@@ -175,6 +181,8 @@ The proof in this project is about the code that runs. The proof in P1 is about 
 **What you build.** Render the repository's scenes with [the ray tracer](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer/README.md). Then make one scene of your own. Run the scene checker on it before the render. The checker refuses a scene with coincident faces of different materials, a fault that causes z-fighting.
 
 **Limit.** The theorem does not bound the error of one image. It says that the algorithm converges to the rendering equation.
+
+**Status: done on 2026-12-21.** See [RunPod results](runpod-results.md).
 
 ### P10: Check Mathlib and the GRH proof
 
@@ -239,5 +247,6 @@ To run it again in Ubuntu 24.04:
 | P12 boots Linux on the laptop | Measured on 2026-12-20, one run. Doom and Python were not run |
 | AnTT runs on the laptop | Measured. See the [quickstart](../getting-started/quickstart.md) |
 | Memory, time, and disk for the other builds | Upstream documents. Not run here |
-| RunPod prices | RunPod catalog on 2026-12-19. No Pod was created |
+| RunPod prices | RunPod catalog on 2026-12-19 |
+| P6 to P9 results and cost | One `cpu3g` Pod, 2026-12-20 and 2026-12-21. See [RunPod results](runpod-results.md) |
 | Colab limits | Third-party reports. Google's [FAQ](https://research.google.com/colaboratory/faq.html) gives no fixed values |

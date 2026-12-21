@@ -1,0 +1,7 @@
+load("//tests:defs.bzl", "program_test")
+
+program_test(
+    name = "p7_transfer",
+    status = 150,
+    deps = ["//library/std"],
+)

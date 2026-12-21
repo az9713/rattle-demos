@@ -1,0 +1,67 @@
+start 2026-12-21T01:56:06+00:00
+caches: /root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/core/core.contracts.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/core/core.theorem.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/os/os.contracts.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/os/os.theorem.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/access/access.contracts.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/access/access.theorem.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/global/global.contracts.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/global/global.theorem.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/alloc/alloc.contracts.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/heap/heap.contracts.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/heap/heap.theorem.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/std/std.contracts.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/library/std/std.theorem.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/tests/programs/cat/cat.theorem.cache
+/root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/tests/programs/cat/cat.verdict.cache
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded shlex v2.0.1
+  Downloaded find-msvc-tools v0.1.11
+  Downloaded mimalloc v0.1.52
+  Downloaded cc v1.4.3
+  Downloaded libmimalloc-sys v0.1.49
+   Compiling num-traits v0.2.19
+   Compiling find-msvc-tools v0.1.11
+   Compiling shlex v2.0.1
+   Compiling antt-proved-store v0.0.0 (/r/rattle/antt/kernels/proved/store)
+   Compiling antt-core v0.0.0 (/r/rattle/antt/crates/antt-core)
+   Compiling antt-meter v0.0.0 (/r/rattle/antt/crates/antt-meter)
+   Compiling libc v0.2.189
+   Compiling cc v1.4.3
+   Compiling num-integer v0.1.47
+   Compiling antt-appendvec v0.0.0 (/r/rattle/antt/crates/antt-appendvec)
+   Compiling num-bigint v0.4.6
+   Compiling antt-bytes v0.0.0 (/r/rattle/antt/crates/antt-bytes)
+   Compiling antt-terms v0.0.0 (/r/rattle/antt/crates/antt-terms)
+   Compiling libmimalloc-sys v0.1.49
+   Compiling antt-ide v0.0.0 (/r/rattle/antt/crates/antt-ide)
+   Compiling antt-proved-wide v0.0.0 (/r/rattle/antt/kernels/proved/wide)
+   Compiling antt-judge v0.0.0 (/r/rattle/antt/kernels/judge)
+   Compiling antt-proved-kernel v0.0.0 (/r/rattle/antt/kernels/proved/kernel)
+   Compiling antt-proved v0.0.0 (/r/rattle/antt/kernels/proved)
+   Compiling antt-text v0.0.0 (/r/rattle/antt/crates/antt-text)
+   Compiling mimalloc v0.1.52
+   Compiling antt-native v0.0.0 (/r/rattle/antt/crates/antt-native)
+    Finished `release` profile [optimized] target(s) in 48.58s
+the claim, from source
+the MIR, as modules
+the backend's proof, and the MIR
+the program's proof
+the executable
+survey: 14 items
+survey: 1 items
+survey: 3 items
+survey: 5 items
+survey: 3 items
+survey: 1 items
+0 functions aren't compiled, and overflow if they are called; /r/recheck/work/stubs lists them
+code: 12 pieces
+/r/recheck/cat meets /r/rattle/rattle/bootstrap/recheck/claims/cat.antt
+recheck exit 0 2026-12-21T01:58:10+00:00
+-rwxr-xr-x 1 root root 32768 Dec 21 01:58 /r/recheck/cat
+0080694689a2e473c71d97c4c2d52a2aa159cec38bc2785989688911513be679  /r/recheck/cat
+hello
+RECHECK_DONE

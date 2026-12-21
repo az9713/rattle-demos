@@ -1,0 +1,30 @@
+//! P7: a transfer between two accounts, in plain Rattle.
+//! The contract: the total of the two balances does not change.
+
+#[derive(Drop)]
+struct Bank {
+    a: u64,
+    b: u64,
+}
+
+#[total]
+fn transfer(bank: &mut Bank, from: u8, to: u8, cents: u64)
+    requires { (from < 2) × (to < 2) }
+    requires { (from ≡ 0 → cents ≤ bank.old.a) × (from ≡ 1 → cents ≤ bank.old.b) }
+    requires { bank.old.a + bank.old.b < 18446744073709551616 }
+    ensures { bank.new.a + bank.new.b ≡ bank.old.a + bank.old.b }
+{
+    // P1's bug: read both balances before either write.
+    let source = if from == 0 { bank.a } else { bank.b };
+    let target = if to == 0 { bank.a } else { bank.b };
+    if from == 0 { bank.a = source - cents; } else { bank.b = source - cents; }
+    if to == 0 { bank.a = target + cents; } else { bank.b = target + cents; }
+}
+
+#[total]
+fn main() -> u8 {
+    let mut bank = Bank { a: 100, b: 50 };
+    // A transfer to the same account: the case that P1's bug gets wrong.
+    transfer(&mut bank, 0, 0, 30);
+    (bank.a + bank.b) as u8
+}

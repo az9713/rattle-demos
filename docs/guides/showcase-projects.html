@@ -271,6 +271,7 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <p><strong>What it shows.</strong> A complete toolchain from source, with two final builds that are equal byte for byte.</p>
 <p><strong>What you do.</strong> Use a 16 vCPU Pod with 64 GB. Run the commands in <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source">the build section</a>. Save <code>rattle/build/rattle</code> and its hash.</p>
 <p><strong>Cost estimate.</strong> 4 to 6 hours at $0.736 per hour is $2.94 to $4.42. This assumes that 16 vCPUs are as fast as the 12 cores that upstream used. A vCPU is often one thread and not one core, so the time can be longer.</p>
+<p><strong>Status: done on 2026-12-20.</strong> On an 8 vCPU <code>cpu3g</code> Pod (AMD EPYC 9655, 29.8 GiB), the build took 2 h 9 min 34 s and at most 21.3 GB. Stage 4 and stage 5 were equal. See <a href="runpod-results.html">RunPod results</a>.</p>
 <p><strong>After the build.</strong> Upstream says that you need 16 GiB of memory to use the compiler. The compiler is statically linked, so a copy can possibly run in WSL. We did not test this. WSL must get more than its current 15 GB first.</p>
 <h3 id="p7-from-rust-to-proved-in-three-steps">P7: From Rust to proved, in three steps</h3>
 <p><strong>What it shows.</strong> The path that a Rust team can follow.</p>
@@ -281,6 +282,7 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <li>Put the bug from P1 in the body. Show the open goal that the build prints.</li>
 </ol>
 <p>The proof in this project is about the code that runs. The proof in P1 is about a separate model.</p>
+<p><strong>Status: done on 2026-12-21.</strong> The correct transfer is proved. The buggy transfer gives 3 open goals and a counterexample. See <a href="runpod-results.html">RunPod results</a>.</p>
 <h3 id="p8-verified-zlib-against-other-libraries">P8: Verified zlib against other libraries</h3>
 <p><strong>What it shows.</strong> Verified code can compete on speed.</p>
 <p><strong>What you build.</strong> Build the <code>faster</code> variant of <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md">the zlib example</a>. Compare it with Python's <code>zlib</code> and with libdeflate on your own files. Draw speed against compressed size.</p>
@@ -290,10 +292,12 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 <li>The <code>assembly</code> variant needs AVX-512 with VBMI2, VNNI, and VPOPCNTDQ.</li>
 <li>A shared Pod gives timings that vary. Repeat each measurement, and report the range.</li>
 </ul>
+<p><strong>Status: done on 2026-12-21, on 3 files at level 6.</strong> The full upstream benchmark was not run. See <a href="runpod-results.html">RunPod results</a>.</p>
 <h3 id="p9-verified-ray-tracer-gallery">P9: Verified ray tracer gallery</h3>
 <p><strong>What it shows.</strong> A picture whose renderer has a proof that starts from the physics.</p>
 <p><strong>What you build.</strong> Render the repository's scenes with <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer/README.md">the ray tracer</a>. Then make one scene of your own. Run the scene checker on it before the render. The checker refuses a scene with coincident faces of different materials, a fault that causes z-fighting.</p>
 <p><strong>Limit.</strong> The theorem does not bound the error of one image. It says that the algorithm converges to the rendering equation.</p>
+<p><strong>Status: done on 2026-12-21.</strong> See <a href="runpod-results.html">RunPod results</a>.</p>
 <h3 id="p10-check-mathlib-and-the-grh-proof">P10: Check Mathlib and the GRH proof</h3>
 <p><strong>What it shows.</strong> The checker for your programs also checks research mathematics.</p>
 <p><strong>What you do.</strong> Build AnTT. Run <code>antt/mathlib/tools/run.sh library - ../work</code> for Mathlib, which does not need Lean. The GRH target also needs Lean 4.35.0, 26 GiB of memory, 9 GB of disk, and a Lean build of about one hour.</p>
@@ -419,7 +423,11 @@ lscpu | grep -o -E 'avx2|avx512[a-z_0-9]*' | sort -u
 </tr>
 <tr>
 <td>RunPod prices</td>
-<td>RunPod catalog on 2026-12-19. No Pod was created</td>
+<td>RunPod catalog on 2026-12-19</td>
+</tr>
+<tr>
+<td>P6 to P9 results and cost</td>
+<td>One <code>cpu3g</code> Pod, 2026-12-20 and 2026-12-21. See <a href="runpod-results.html">RunPod results</a></td>
 </tr>
 <tr>
 <td>Colab limits</td>

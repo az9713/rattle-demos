@@ -1,0 +1,21 @@
+start 2026-12-21T01:54:11+00:00
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //tests/programs/cat:cat (1 packages loaded, 0 targets configured)
+Analyzing: target //tests/programs/cat:cat (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //tests/programs/cat:cat (1 packages loaded, 8 targets configured).
+[7 / 10] [Prepa] Checking the verdict of //tests/programs/cat:cat
+[8 / 10] [Prepa] RattlePublish tests/programs/cat/cat
+INFO: Found 1 target...
+Target //tests/programs/cat:cat up-to-date:
+  bazel-bin/tests/programs/cat/cat
+INFO: Elapsed time: 2.736s, Critical Path: 2.54s
+INFO: 10 processes: 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 10 total actions
+caches: /root/.cache/bazel/_bazel_root/963e2071226bd41033b3d1c5c9586ecd/execroot/_main/bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic
+env: 'cargo': No such file or directory
+recheck exit 127 2026-12-21T01:54:14+00:00
+ls: cannot access '/r/recheck/cat': No such file or directory
+RECHECK_DONE

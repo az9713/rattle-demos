@@ -1,6 +1,6 @@
 # Completed projects: a summary for beginners
 
-This page explains the five projects that we completed with Rattle. It assumes that you do not know Rattle or proofs. Each section tells what the project shows, how it uses Rattle, and where it ran.
+This page explains the nine projects that we completed with Rattle. It assumes that you do not know Rattle or proofs. Each section tells what the project shows, how it uses Rattle, and where it ran.
 
 | ID | Project | Where it ran | Result |
 |---|---|---|---|
@@ -9,6 +9,10 @@ This page explains the five projects that we completed with Rattle. It assumes t
 | P3 | A verified compiler in Lean | Laptop, WSL | A web page for a compiler that has a proof about its machine code |
 | P5 | A small open model writes proofs | Google Colab, T4 GPU | `gpt-oss:20b` proved 1 of 5 theorems |
 | P12 | Linux on the processor model | Laptop, WSL | Linux 7.0.0 booted on the model, and its output was as expected |
+| P6 | Build the Rattle compiler | RunPod CPU Pod | Stage 4 and stage 5 are equal byte for byte, after 2 h 10 min |
+| P7 | From Rust to proved, in three steps | RunPod CPU Pod | The compiler proved the correct transfer, and refused the buggy one with a counterexample |
+| P8 | Verified zlib against other libraries | RunPod CPU Pod | Verified Rattle compressed 6.5 to 9.3 times faster than zlib 1.3 on 3 files |
+| P9 | Verified ray tracer gallery | RunPod CPU Pod | Our scene rendered. Our scene with z-fighting was refused before the render |
 
 All work uses upstream Rattle commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`. The [project guide](showcase-projects.md) lists all 12 projects, with the ones that are not started.
 
@@ -26,7 +30,7 @@ Anthropic published Rattle on 2026-12-17 as a research preview. It has three par
 
 | Part | What it is | Used in |
 |---|---|---|
-| **Rattle**, the language | A language like Rust. The compiler builds a program only when every proof is accepted | Not yet. P6 builds this compiler |
+| **Rattle**, the language | A language like Rust. The compiler builds a program only when every proof is accepted | P6 builds the compiler. P7, P8, P9 use it |
 | **AnTT** (say "ant") | The proof checker. It holds all the contracts and proofs of Rattle, and it also works alone | P1, P2, P5 |
 | **x86-model** | A model of the x86-64 processor and of Linux, written in the Lean proof language | P3, P12 |
 
@@ -47,7 +51,7 @@ A proof shows that the code agrees with its statement. It does not show that the
 | **Claude Code** | Anthropic's agent in the terminal | P2 used it to call Claude Sonnet. An agent in Claude Code also wrote the demos and these docs |
 | **Lean 4.33.1** | A proof language. The x86-model is written in it | P3, P12 |
 | **GitHub and GitHub Pages** | Code storage, and a free host for web pages | The demos are in [`az9713/rattle-demos`](https://github.com/az9713/rattle-demos). Pages serves this site |
-| **RunPod** | Rented cloud computers | Only price reads. We rented nothing. P6 needs it |
+| **RunPod** | Rented cloud computers | P6 to P9. One CPU Pod, 8 vCPUs of an AMD EPYC 9655, 3.08 hours, $1.02. Claude Code controlled it through the RunPod MCP server |
 
 ### The first step for all laptop projects: build AnTT
 
@@ -153,7 +157,7 @@ The script exited with status 0 and printed `The output is as expected.` Each of
 - A run shows that the model can run Linux. It does not show that Linux is correct.
 - We did not run the Doom and Python demos. They need host Linux 6.7 or later, and WSL has 6.6.87.2.
 
-## What the five projects show together
+## What the projects show together
 
 | Project | What a person must trust or read |
 |---|---|
@@ -161,5 +165,16 @@ The script exited with status 0 and printed `The output is as expected.` Each of
 | P2, P5 | The AnTT checker, and the theorem statements in `tasks/` |
 | P3 | Lean, the `CompilerCorrect` statement, and the parts outside the proof |
 | P12 | Nothing is proved. The run is a test of the model |
+| P7, P8, P9 | The compiler `build/rattle`, which links AnTT and musl, and the contracts. The recheck removes the compiler for one program |
 
-None of these projects used the Rattle compiler, because it needs a 4 to 6 hour build with 32 GiB of memory. P6 builds it, and P7 to P9 use it. See the [project guide](showcase-projects.md).
+## P6 to P9: the Rattle compiler on RunPod
+
+The first five projects did not use the Rattle compiler, because its build needs 32 GiB of memory. The laptop gives WSL only 15 GB. So we rented a CPU computer from RunPod for 3.08 hours, for $1.02 in total.
+
+- **P6** built the compiler from its source. The compiler compiled itself, and the last two builds were equal byte for byte. No theorem covers the compiler itself.
+- **P7** wrote a money transfer in plain Rattle, with the contract "the total does not change". The compiler proved it. With the P1 bug in the body, the compiler refused to build it, and gave the input that breaks the contract: a transfer of 1 from an account with 1 to the same account gives 2. Unlike P1, this proof is about the code that runs.
+- **P8** timed the verified zlib program against zlib 1.3 and libdeflate 1.19. On our three files at level 6, Rattle compressed 6.5 to 9.3 times faster than zlib and 2.0 to 5.1 times faster than libdeflate.
+- **P9** rendered pictures with the verified ray tracer. Its proved scene checker refused our scene with two faces in the same place.
+- **The backend recheck** checked the upstream `cat` program again with AnTT alone, so the compiler is not trusted for that program.
+
+The [RunPod results page](runpod-results.md) gives all numbers, the limits, the further experiments, and how Claude Code controlled the Pod. See the [project guide](showcase-projects.md) for the projects that are not started.

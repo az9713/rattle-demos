@@ -1,0 +1,85 @@
+error: `transfer` has goals that its tactic doesn't prove
+  --> tests/p7_transfer/src/main.rt:11:1
+   |
+11 | fn transfer(bank: &mut Bank, from: u8, to: u8, cents: u64)
+   | ^
+      this-call : ThisCall
+      args : { bank : MutValue Bank-Value; from : ℕ; to : ℕ; cents : ℕ; }
+      requires : ⟦(from < 2) × (to < 2); (from ≡ 0 → cents ≤ bank.old.a) × (from ≡ 1 → cents ≤ bank.old.b); bank.old.a + bank.old.b < 18446744073709551616⟧ where bank = args.bank, from = args.from, to = args.to, cents = args.cents
+      ranges : { bank-a : args.bank.old.a < (2 ^ 64); bank-b : args.bank.old.b < (2 ^ 64); from : args.from < (2 ^ 8); to : args.to < (2 ^ 8); cents : args.cents < (2 ^ 64); }
+      if-from-eq0 : { source : ℕ; branch :
+      | inl way
+        if-from-eq0 : { is : args.from ≡ 0; }
+        source-is : if-from-eq0.source ≡ args.bank.old.a
+      | inr way
+        if-from-eq0 : { is : ¬ (args.from ≡ 0); }
+        source-is : if-from-eq0.source ≡ args.bank.old.b
+      }
+      ranges-if-from-eq0 : { source : if-from-eq0.source < (2 ^ 64); }
+      if-to-eq0 : { target : ℕ; branch :
+      | inl way
+        if-to-eq0 : { is : args.to ≡ 0; }
+        target-is : if-to-eq0.target ≡ args.bank.old.a
+      | inr way
+        if-to-eq0 : { is : ¬ (args.to ≡ 0); }
+        target-is : if-to-eq0.target ≡ args.bank.old.b
+      }
+      ranges-if-to-eq0 : { target : if-to-eq0.target < (2 ^ 64); }
+      if-from-eq0-2 : { is : args.from ≡ 0; }
+      -- no longer known: if-from-eq0-2
+      if-from-eq0-2 : { is : ¬ (args.from ≡ 0); }
+      -- no longer known: if-from-eq0-2
+      if-from-eq0-2 : { bank-a : ℕ; bank-b : ℕ; branch :
+      | inl way
+        if-from-eq0-2 : { is : args.from ≡ 0; }
+        bank-a-is : if-from-eq0-2.bank-a ≡ if-from-eq0.source - args.cents
+        bank-b-is : if-from-eq0-2.bank-b ≡ args.bank.old.b
+      | inr way
+        if-from-eq0-2 : { is : ¬ (args.from ≡ 0); }
+        bank-a-is : if-from-eq0-2.bank-a ≡ args.bank.old.a
+        bank-b-is : if-from-eq0-2.bank-b ≡ if-from-eq0.source - args.cents
+      }
+      ranges-if-from-eq0-2 : { bank-a; bank-b; }
+      if-to-eq0-2 : { is : args.to ≡ 0; }
+    goal overflow_add-a, line 21 : (if-to-eq0.target + args.cents) < (2 ^ 64)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.if-to-eq0.target known.args.cents) (Prim.Native.Nat.◌^◌ 2 64)`
+      -- at `known.args.cents` = `9223372036854775808`, `known.if-to-eq0.target` = `9223372036854775808`, `known.if-from-eq0.source` = `9223372036854775808`, `known.args.bank.old.a` = `9223372036854775808`, `known.args.to` = `0`, `known.if-from-eq0-2.bank-a` = `0`, `known.if-from-eq0-2.bank-b` = `0`, `known.args.bank.old.b` = `0`, `known.args.from` = `0`,
+      -- `Prim.Native.Nat.◌-◌ known.if-from-eq0.source known.args.cents`
+      -- = `0`
+      -- no longer known: if-to-eq0-2
+      if-to-eq0-2 : { is : ¬ (args.to ≡ 0); }
+    goal overflow_add-b, line 21 : (if-to-eq0.target + args.cents) < (2 ^ 64)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.if-to-eq0.target known.args.cents) (Prim.Native.Nat.◌^◌ 2 64)`
+      -- at `known.args.cents` = `9223372036854775808`, `known.if-to-eq0.target` = `9223372036854775808`, `known.args.to` = `1`, `known.if-from-eq0.source` = `9223372036854775808`, `known.args.bank.old.b` = `9223372036854775808`, `known.args.from` = `1`, `known.if-from-eq0-2.bank-a` = `0`, `known.if-from-eq0-2.bank-b` = `0`, `known.args.bank.old.a` = `0`,
+      -- `Prim.Native.Nat.◌-◌ known.if-from-eq0.source known.args.cents`
+      -- = `0`
+      -- no longer known: if-to-eq0-2
+      if-to-eq0-2 : { bank-a : ℕ; bank-b : ℕ; branch :
+      | inl way
+        if-to-eq0-2 : { is : args.to ≡ 0; }
+        bank-a-is : if-to-eq0-2.bank-a ≡ if-to-eq0.target + args.cents
+        bank-b-is : if-to-eq0-2.bank-b ≡ if-from-eq0-2.bank-b
+      | inr way
+        if-to-eq0-2 : { is : ¬ (args.to ≡ 0); }
+        bank-a-is : if-to-eq0-2.bank-a ≡ if-from-eq0-2.bank-a
+        bank-b-is : if-to-eq0-2.bank-b ≡ if-to-eq0.target + args.cents
+      }
+      ranges-if-to-eq0-2 : { bank-a; bank-b; }
+      end-bank : args.bank.new ≡ { a = if-to-eq0-2.bank-a; b = if-to-eq0-2.bank-b; }
+    goal returns, line 21 : ⟦bank.new.a + bank.new.b ≡ bank.old.a + bank.old.b⟧ where bank = args.bank
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.p7_transfer.crate.contracts.transfer-ensures-as-written {𝓁} record {} known.this-call known.args.bank known.args.from known.args.to known.args.cents record {}`
+      -- at `known.args.bank.new.a` = `2`, `known.args.bank.old.a` = `1`, `known.args.bank.new.b` = `0`, `known.args.bank.old.b` = `0`, `known.if-to-eq0-2.bank-a` = `2`, `known.if-to-eq0.target` = `1`, `known.if-from-eq0.source` = `1`, `known.args.cents` = `1`, `known.if-to-eq0-2.bank-b` = `0`, `known.if-from-eq0-2.bank-a` = `0`, `known.if-from-eq0-2.bank-b` = `0`, `known.args.from` = `0`, and 2 more
+      -- terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.p7_transfer.crate.needs use transfer-overflow_add-a-goal
+      pub transfer-overflow_add-a {𝓁} : transfer-overflow_add-a-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      transfer-overflow_add-a known = grind_qf
+
+found 1 error

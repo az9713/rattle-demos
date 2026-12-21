@@ -1,0 +1,73 @@
+bench start 2026-12-21T01:43:24+00:00
+text.md rattle-faster input=6151849 output=2044476 roundtrip-ok
+  Time (mean ± σ):      32.0 ms ±   0.5 ms    [User: 29.3 ms, System: 2.7 ms]
+  Range (min … max):    31.4 ms …  32.8 ms    10 runs
+ 
+  Warning: Statistical outliers were detected. Consider re-running this benchmark on a quiet system without any interferences from other programs. It might help to use the '--warmup' or '--prepare' options.
+  Time (mean ± σ):       5.0 ms ±   1.4 ms    [User: 3.1 ms, System: 1.9 ms]
+  Range (min … max):     4.4 ms …   8.8 ms    10 runs
+text.md rattle-assembly input=6151849 output=2042318 roundtrip-ok
+ 
+  Warning: Statistical outliers were detected. Consider re-running this benchmark on a quiet system without any interferences from other programs. It might help to use the '--warmup' or '--prepare' options.
+  Time (mean ± σ):      23.5 ms ±   0.9 ms    [User: 20.9 ms, System: 2.6 ms]
+  Range (min … max):    23.1 ms …  26.0 ms    10 runs
+  Time (mean ± σ):       4.9 ms ±   0.9 ms    [User: 3.1 ms, System: 1.8 ms]
+  Range (min … max):     4.3 ms …   7.2 ms    10 runs
+text.md zlib-1.3 input=6151849 output=2064288 roundtrip-ok
+  Time (mean ± σ):     207.7 ms ±   0.7 ms    [User: 204.3 ms, System: 3.2 ms]
+  Range (min … max):   207.1 ms … 209.3 ms    10 runs
+  Time (mean ± σ):      16.7 ms ±   0.6 ms    [User: 14.9 ms, System: 1.8 ms]
+  Range (min … max):    16.3 ms …  18.2 ms    10 runs
+text.md libdeflate-1.19 input=6151849 output=2064875 roundtrip-ok
+  Time (mean ± σ):      71.1 ms ±   1.6 ms    [User: 67.8 ms, System: 3.2 ms]
+  Range (min … max):    69.5 ms …  75.1 ms    10 runs
+  Time (mean ± σ):       7.4 ms ±   0.4 ms    [User: 5.6 ms, System: 1.7 ms]
+  Range (min … max):     6.9 ms …   8.1 ms    10 runs
+text.md python-zlib in-process output=2064288 compress ms min 203.1 max 204.7, decompress ms min 16.4 max 17.5
+binary.bin rattle-faster input=20000000 output=8792068 roundtrip-ok
+ 
+  Warning: The first benchmarking run for this command was significantly slower than the rest (105.4 ms). This could be caused by (filesystem) caches that were not filled until after the first run. You are already using the '--warmup' option which helps to fill these caches before the actual benchmark. You can either try to increase the warmup count further or re-run this benchmark on a quiet system in case it was a random outlier. Alternatively, consider using the '--prepare' option to clear the caches before each timing run.
+  Time (mean ± σ):     100.5 ms ±   2.6 ms    [User: 90.2 ms, System: 9.7 ms]
+  Range (min … max):    98.9 ms … 105.5 ms    10 runs
+ 
+  Warning: Statistical outliers were detected. Consider re-running this benchmark on a quiet system without any interferences from other programs. It might help to use the '--warmup' or '--prepare' options.
+  Time (mean ± σ):      21.0 ms ±   0.6 ms    [User: 14.4 ms, System: 6.6 ms]
+  Range (min … max):    20.7 ms …  22.8 ms    10 runs
+binary.bin rattle-assembly input=20000000 output=8813531 roundtrip-ok
+  Time (mean ± σ):      80.9 ms ±   0.4 ms    [User: 71.7 ms, System: 9.1 ms]
+  Range (min … max):    80.5 ms …  81.6 ms    10 runs
+  Time (mean ± σ):      21.0 ms ±   0.7 ms    [User: 15.5 ms, System: 5.4 ms]
+  Range (min … max):    20.1 ms …  22.1 ms    10 runs
+binary.bin zlib-1.3 input=20000000 output=8828709 roundtrip-ok
+  Time (mean ± σ):     658.4 ms ±   2.4 ms    [User: 648.6 ms, System: 9.6 ms]
+  Range (min … max):   654.8 ms … 661.8 ms    10 runs
+  Time (mean ± σ):      67.5 ms ±   0.7 ms    [User: 60.6 ms, System: 6.8 ms]
+  Range (min … max):    66.4 ms …  68.8 ms    10 runs
+binary.bin libdeflate-1.19 input=20000000 output=8782364 roundtrip-ok
+  Time (mean ± σ):     204.7 ms ±   0.7 ms    [User: 195.3 ms, System: 9.2 ms]
+  Range (min … max):   203.5 ms … 205.6 ms    10 runs
+  Time (mean ± σ):      32.1 ms ±   1.5 ms    [User: 26.0 ms, System: 5.9 ms]
+  Range (min … max):    30.8 ms …  34.8 ms    10 runs
+binary.bin python-zlib in-process output=8828709 compress ms min 648.3 max 652.7, decompress ms min 66.3 max 69.0
+random.bin rattle-faster input=10000000 output=10000771 roundtrip-ok
+  Time (mean ± σ):      17.5 ms ±   0.8 ms    [User: 12.3 ms, System: 5.2 ms]
+  Range (min … max):    16.5 ms …  18.8 ms    10 runs
+  Time (mean ± σ):       3.9 ms ±   0.3 ms    [User: 0.6 ms, System: 3.3 ms]
+  Range (min … max):     3.6 ms …   4.4 ms    10 runs
+random.bin rattle-assembly input=10000000 output=10000771 roundtrip-ok
+  Time (mean ± σ):      16.6 ms ±   0.9 ms    [User: 10.6 ms, System: 5.9 ms]
+  Range (min … max):    15.9 ms …  18.5 ms    10 runs
+  Time (mean ± σ):       4.2 ms ±   0.7 ms    [User: 0.4 ms, System: 3.7 ms]
+  Range (min … max):     3.5 ms …   5.4 ms    10 runs
+random.bin zlib-1.3 input=10000000 output=10003061 roundtrip-ok
+  Time (mean ± σ):     154.8 ms ±   1.7 ms    [User: 147.9 ms, System: 6.8 ms]
+  Range (min … max):   153.6 ms … 159.3 ms    10 runs
+  Time (mean ± σ):       7.2 ms ±   0.6 ms    [User: 2.4 ms, System: 4.8 ms]
+  Range (min … max):     6.6 ms …   8.0 ms    10 runs
+random.bin libdeflate-1.19 input=10000000 output=10000841 roundtrip-ok
+  Time (mean ± σ):      84.3 ms ±   0.4 ms    [User: 77.9 ms, System: 6.3 ms]
+  Range (min … max):    83.5 ms …  85.0 ms    10 runs
+  Time (mean ± σ):       4.7 ms ±   0.3 ms    [User: 0.3 ms, System: 4.3 ms]
+  Range (min … max):     4.4 ms …   5.3 ms    10 runs
+random.bin python-zlib in-process output=10003061 compress ms min 149.1 max 151.9, decompress ms min 5.6 max 5.8
+BENCH_DONE 2026-12-21T01:44:01+00:00

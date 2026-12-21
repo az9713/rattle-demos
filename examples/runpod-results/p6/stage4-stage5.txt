@@ -1,0 +1,3 @@
+stage4 and stage5: identical (diff --recursive --brief)
+cmp stage4/rattle stage5/rattle: equal
+-rwxr-xr-x 1 root root 111869920 Dec 21 01:12 build/rattle

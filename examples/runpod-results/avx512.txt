@@ -1,0 +1,7 @@
+p7/bank-step1 zmm-instructions=0 ymm=736
+p7/bank-fixed zmm-instructions=0 ymm=38
+p8/bin/compress-assembly zmm-instructions=261 ymm=2387
+p8/bin/compress-faster zmm-instructions=0 ymm=2419
+p8/bin/decompress-assembly zmm-instructions=261 ymm=790
+p8/bin/decompress-faster zmm-instructions=0 ymm=819
+p9/demo zmm-instructions=0 ymm=7936

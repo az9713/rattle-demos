@@ -1,0 +1,52 @@
+start 2026-12-21T01:29:23+00:00
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 7 targets (1 packages loaded, 0 targets configured)
+Analyzing: 7 targets (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed 7 targets (3 packages loaded, 30 targets configured).
+[48 / 90] Checking the logic of //bazel:checked_logic; 1s processwrapper-sandbox
+[49 / 90] [Prepa] Checking the logic of //bazel:checked_linux_logic
+[50 / 90] Checking the contracts of //library/core:core; 1s processwrapper-sandbox ... (2 actions running)
+[51 / 90] Checking the contracts of //library/core:core; 4s processwrapper-sandbox
+[51 / 90] Checking the contracts of //library/core:core; 15s processwrapper-sandbox
+[52 / 90] [Prepa] Checking the contracts of //library/os:os
+[57 / 90] Checking the theorem of //library/core:core; 1s processwrapper-sandbox ... (4 actions, 3 running)
+[59 / 90] Checking the theorem of //library/core:core; 2s processwrapper-sandbox ... (5 actions running)
+[61 / 90] Checking the theorem of //library/core:core; 3s processwrapper-sandbox ... (6 actions, 5 running)
+[63 / 90] Checking the theorem of //library/core:core; 4s processwrapper-sandbox ... (5 actions running)
+[65 / 90] Checking the theorem of //library/core:core; 5s processwrapper-sandbox ... (4 actions running)
+[68 / 90] Checking the theorem of //library/core:core; 6s processwrapper-sandbox ... (3 actions, 2 running)
+[68 / 90] Checking the theorem of //library/core:core; 8s processwrapper-sandbox ... (5 actions, 4 running)
+[69 / 90] Checking the theorem of //library/core:core; 17s processwrapper-sandbox ... (5 actions, 3 running)
+[70 / 90] Checking the theorem of //library/core:core; 18s processwrapper-sandbox ... (4 actions, 3 running)
+[71 / 90] Checking the theorem of //library/core:core; 23s processwrapper-sandbox ... (4 actions, 2 running)
+[72 / 90] Checking the theorem of //library/core:core; 24s processwrapper-sandbox ... (3 actions, 2 running)
+[72 / 90] Checking the theorem of //library/core:core; 34s processwrapper-sandbox ... (3 actions, 2 running)
+[73 / 90] Checking the theorem of //library/core:core; 37s processwrapper-sandbox ... (4 actions, 1 running)
+[75 / 90] Checking the theorem of //library/core:core; 38s processwrapper-sandbox ... (5 actions, 3 running)
+[77 / 90] Checking the theorem of //library/core:core; 40s processwrapper-sandbox ... (3 actions, 1 running)
+[77 / 90] Checking the theorem of //library/core:core; 50s processwrapper-sandbox ... (3 actions, 1 running)
+[77 / 90] Checking the theorem of //library/core:core; 80s processwrapper-sandbox ... (3 actions, 1 running)
+[77 / 90] Checking the theorem of //library/core:core; 103s processwrapper-sandbox ... (3 actions, 2 running)
+[79 / 90] Checking the theorem of //library/std:std; 1s processwrapper-sandbox ... (2 actions running)
+[80 / 90] Checking the theorem of //library/std:std; 7s processwrapper-sandbox
+[80 / 90] Checking the theorem of //library/std:std; 18s processwrapper-sandbox
+[80 / 90] Checking the theorem of //library/std:std; 48s processwrapper-sandbox
+[81 / 90] [Prepa] Checking the typing of //library/std:std
+[81 / 90] Checking the typing of //library/std:std; 1s processwrapper-sandbox ... (3 actions running)
+[82 / 90] Checking the typing of //library/std:std; 2s processwrapper-sandbox ... (3 actions, 2 running)
+[89 / 90] Checking the typing of //library/std:std; 4s processwrapper-sandbox
+[90 / 93] [Prepa] Testing //tests/first_programs/bank:bank.baseline_test
+INFO: Found 4 targets and 3 test targets...
+INFO: Elapsed time: 221.233s, Critical Path: 220.61s
+INFO: 78 processes: 24 internal, 57 processwrapper-sandbox.
+INFO: Build completed successfully, 78 total actions
+//tests/first_programs/bank:bank.baseline_test                           PASSED in 0.0s
+//tests/first_programs/bank:bank_interpreter_test                        PASSED in 0.0s
+//tests/first_programs/bank:bank_test                                    PASSED in 0.0s
+
+Executed 3 out of 3 tests: 3 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+proved exit 0 2026-12-21T01:33:04+00:00

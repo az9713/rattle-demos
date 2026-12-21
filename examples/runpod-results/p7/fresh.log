@@ -1,0 +1,57 @@
+start 2026-12-21T01:36:19+00:00
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 7 targets (6 packages loaded, 6 targets configured)
+Analyzing: 7 targets (6 packages loaded, 6 targets configured)
+
+Analyzing: 7 targets (156 packages loaded, 6622 targets configured)
+[1 / 1] no actions running
+INFO: Analyzed 7 targets (176 packages loaded, 8170 targets configured).
+[21 / 90] Action bazel/stated_logic.hashes; 0s processwrapper-sandbox ... (4 actions, 1 running)
+[27 / 90] Checking the logic of //bazel:checked_logic; 0s processwrapper-sandbox ... (7 actions, 1 running)
+[27 / 90] Checking the logic of //bazel:checked_logic; 7s processwrapper-sandbox ... (7 actions, 6 running)
+[47 / 90] Checking the logic of //bazel:checked_linux_logic; 0s processwrapper-sandbox ... (3 actions, 2 running)
+[50 / 90] Checking the logic of //bazel:checked_linux_logic; 2s processwrapper-sandbox ... (2 actions running)
+[51 / 90] Checking the contracts of //library/core:core; 4s processwrapper-sandbox
+[51 / 90] Checking the contracts of //library/core:core; 15s processwrapper-sandbox
+[52 / 90] [Prepa] Checking the theorem of //library/os:os.tests
+[56 / 90] Checking the contracts of //library/os:os; 1s processwrapper-sandbox ... (4 actions running)
+[59 / 90] Checking the theorem of //library/core:core; 2s processwrapper-sandbox ... (5 actions, 4 running)
+[61 / 90] Checking the theorem of //library/core:core; 3s processwrapper-sandbox ... (4 actions, 3 running)
+[63 / 90] Checking the theorem of //library/core:core; 5s processwrapper-sandbox ... (5 actions running)
+[68 / 90] Checking the theorem of //library/core:core; 7s processwrapper-sandbox ... (3 actions, 2 running)
+[68 / 90] Checking the theorem of //library/core:core; 8s processwrapper-sandbox ... (5 actions, 4 running)
+[68 / 90] Checking the theorem of //library/core:core; 17s processwrapper-sandbox ... (5 actions, 4 running)
+[69 / 90] Checking the theorem of //library/core:core; 18s processwrapper-sandbox ... (5 actions, 3 running)
+[69 / 90] Checking the theorem of //library/core:core; 20s processwrapper-sandbox ... (5 actions, 4 running)
+[70 / 90] Checking the theorem of //library/core:core; 22s processwrapper-sandbox ... (4 actions, 3 running)
+[71 / 90] Checking the theorem of //library/core:core; 23s processwrapper-sandbox ... (4 actions, 2 running)
+[72 / 90] Checking the theorem of //library/core:core; 25s processwrapper-sandbox ... (3 actions, 2 running)
+[72 / 90] Checking the theorem of //library/core:core; 34s processwrapper-sandbox ... (3 actions, 2 running)
+[73 / 90] Checking the theorem of //library/core:core; 38s processwrapper-sandbox ... (3 actions, 1 running)
+[74 / 90] Checking the theorem of //library/core:core; 39s processwrapper-sandbox ... (6 actions, 4 running)
+[77 / 90] Checking the theorem of //library/core:core; 41s processwrapper-sandbox ... (3 actions, 1 running)
+[77 / 90] Checking the theorem of //library/core:core; 51s processwrapper-sandbox ... (3 actions, 1 running)
+[77 / 90] Checking the theorem of //library/core:core; 81s processwrapper-sandbox ... (3 actions, 1 running)
+[77 / 90] Checking the theorem of //library/core:core; 102s processwrapper-sandbox ... (3 actions, 2 running)
+[79 / 90] Checking the theorem of //library/std:std; 1s processwrapper-sandbox ... (2 actions running)
+[80 / 90] Checking the theorem of //library/std:std; 8s processwrapper-sandbox
+[80 / 90] Checking the theorem of //library/std:std; 18s processwrapper-sandbox
+[80 / 90] Checking the theorem of //library/std:std; 48s processwrapper-sandbox
+[81 / 90] [Prepa] Checking the verdict of //tests/p7_transfer:p7_transfer.baseline ... (2 actions, 0 running)
+[81 / 90] Checking the typing of //library/std:std; 1s processwrapper-sandbox ... (3 actions running)
+[89 / 90] Checking the typing of //library/std:std; 2s processwrapper-sandbox
+[90 / 93] [Prepa] Testing //tests/p7_transfer:p7_transfer.baseline_test
+INFO: Found 4 targets and 3 test targets...
+INFO: Elapsed time: 224.934s, Critical Path: 221.23s
+INFO: 93 processes: 24 internal, 72 processwrapper-sandbox.
+INFO: Build completed successfully, 93 total actions
+//tests/p7_transfer:p7_transfer.baseline_test                            PASSED in 0.0s
+//tests/p7_transfer:p7_transfer_interpreter_test                         PASSED in 0.0s
+//tests/p7_transfer:p7_transfer_test                                     PASSED in 0.0s
+
+Executed 3 out of 3 tests: 3 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+fresh exit 0 2026-12-21T01:40:04+00:00
